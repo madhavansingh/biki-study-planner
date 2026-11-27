@@ -1,13 +1,30 @@
+@import '@fontsource-variable/inter/wght.css';
 @import 'tailwindcss';
 
 /*
- * Reference tokens from the assessment (PDF p.2), verified live on https://mybiki.in/ (27 Nov 2026).
- * Full design system (derived tokens, typography scale, components) is Prompt 2 work.
- * See docs/DESIGN_SYSTEM.md before adding or changing tokens.
+ * BIKI Study Planner design tokens.
+ * Reference palette: assessment PDF p.2, verified live on https://mybiki.in/ (27 Nov 2026).
+ * Derived tokens and their contrast checks: docs/DESIGN_SYSTEM.md §2.
+ * Components must use these tokens, never ad-hoc hex values.
  */
 @theme {
-  --font-sans: 'Inter', Arial, system-ui, sans-serif;
+  /* Typography — Inter (self-hosted, SIL OFL 1.1) with the reference Arial/system fallback */
+  --font-sans: 'Inter Variable', Inter, Arial, system-ui, sans-serif;
 
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.045em;
+  --text-display--font-weight: 800;
+  --text-title: 1.875rem;
+  --text-title--line-height: 1.12;
+  --text-title--letter-spacing: -0.04em;
+  --text-title--font-weight: 800;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--letter-spacing: 0.12em;
+  --text-eyebrow--font-weight: 800;
+
+  /* Reference palette (PDF p.2) */
   --color-cream: #fffaf1;
   --color-off-white: #fbf7ee;
   --color-ink: #171a1e;
@@ -18,10 +35,64 @@
   --color-coral: #ff7661;
   --color-teal: #19c6ae;
   --color-green: #127b63;
+
+  /* Derived tokens (DESIGN_SYSTEM.md §2.2; observed on mybiki.in unless noted) */
+  --color-blue-strong: #054a99; /* hover/pressed for blue actions (derived) */
+  --color-sky: #e8f4ff; /* selected option surface */
+  --color-sky-border: #7fb7ef; /* selected option edge */
+  --color-mint: #e9f9f3; /* success surface */
+  --color-warning-soft: #fff8e6; /* notice surface */
+  --color-warning-ink: #8a5a00; /* notice text, 5.59:1 on warning-soft (derived) */
+  --color-danger: #b3261e; /* error text/icons, 6.54:1 on white (derived) */
+  --color-danger-soft: #fdecea; /* error surface (derived) */
+  --color-control-border: #848e98; /* form control edges, 3.33:1 on white — WCAG 1.4.11 (derived) */
+  --color-header-border: #e2ded5;
+  --color-track: #f1f3f4;
+  --color-subject-math: #e1f1ff;
+  --color-subject-science: #e3f8ed;
+  --color-subject-english: #fff2cc;
+  --color-subject-history: #ffe1da;
+
+  /* Radius — reference: buttons 7px, inputs 10px, option tiles 12px, cards 20–22px */
+  --radius-control: 0.625rem;
+  --radius-card: 1.375rem;
+
+  /* Elevation — reference --shadow on app cards; softer variant for nested surfaces */
+  --shadow-card: 0 25px 65px rgb(29 36 41 / 0.095);
+  --shadow-soft: 0 10px 30px rgb(36 59 81 / 0.06);
 }
 
 @layer base {
   html {
     @apply bg-cream font-sans text-ink antialiased;
+    text-rendering: optimizeLegibility;
   }
+
+  /* One consistent, visible focus indicator (R-A11Y-02) */
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+
+  /* Calendar picker icon inherits the control colour in WebKit/Blink */
+  input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Visible focus ring for custom controls whose real input is visually hidden */
+@utility focus-ring-peer {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
 }

@@ -1,24 +1,35 @@
+import { AppHeader } from '@/components/layout/AppHeader';
+import { DevPreviewWorkspace } from '@/dev/DevPreviewWorkspace';
+import { PlannerWorkspace } from '@/features/planner/components/PlannerWorkspace';
+
+import { DEMO_LEARNER } from './demoLearner';
+import { FIRST_VISIT_PLAN_VIEW, FIRST_VISIT_PROGRESS_VIEW } from './initialViews';
+import { WorkspaceMain } from './WorkspaceMain';
+
 /**
- * Minimal application shell (Prompt 1). Confirms React, TypeScript and Tailwind are wired.
- * The planner workspace (configuration area, plan area, progress summary) arrives in Prompts 2–5.
+ * Application shell. In development the workspace is wrapped by a clearly labelled UI-state
+ * preview tool; production builds render the learner workspace only (the dev branch is removed).
  */
 export function App() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-4 py-12 sm:px-6">
-      <section
-        aria-labelledby="app-title"
-        className="rounded-[22px] border border-border bg-white p-6 sm:p-8"
+    <>
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-lg bg-ink px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
-        <p className="text-xs font-extrabold tracking-[0.06em] text-muted uppercase">
-          BIKI · Study Planner
-        </p>
-        <h1 id="app-title" className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-          BIKI Study Planner
-        </h1>
-        <p className="mt-4 text-base text-muted">
-          Development foundation is running. The study planner workspace is not implemented yet.
-        </p>
-      </section>
-    </main>
+        Skip to study planner
+      </a>
+      <AppHeader learner={DEMO_LEARNER} />
+      {import.meta.env.DEV ? (
+        <DevPreviewWorkspace />
+      ) : (
+        <WorkspaceMain>
+          <PlannerWorkspace
+            planView={FIRST_VISIT_PLAN_VIEW}
+            progressView={FIRST_VISIT_PROGRESS_VIEW}
+          />
+        </WorkspaceMain>
+      )}
+    </>
   );
 }
