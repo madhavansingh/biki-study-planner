@@ -1,6 +1,6 @@
 import { Switch } from '@/components/ui/Switch';
 
-import { REPLANNING_SWITCH_LABEL } from '../constants';
+import { REPLANNING_DESCRIPTION, REPLANNING_SWITCH_LABEL } from '../constants';
 
 interface ReplanningToggleProps {
   readonly id: string;
@@ -8,12 +8,10 @@ interface ReplanningToggleProps {
   readonly onCheckedChange: (checked: boolean) => void;
 }
 
-const DESCRIPTION = {
-  on: 'On: if you miss a session, it moves to your next available study day.',
-  off: 'Off: missed sessions stay on their original day and are marked as missed.',
-} as const;
-
-/** The assessment's true/false switch (R-CTRL-04). Its effect becomes observable in Prompt 4. */
+/**
+ * The assessment's true/false switch (R-CTRL-04). Its value is part of the validated PlannerInput;
+ * the simulated scheduling outcome is produced by the mock API in Prompt 4.
+ */
 export function ReplanningToggle({ id, checked, onCheckedChange }: ReplanningToggleProps) {
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
@@ -24,7 +22,7 @@ export function ReplanningToggle({ id, checked, onCheckedChange }: ReplanningTog
           {REPLANNING_SWITCH_LABEL}
         </span>
         <span id={descriptionId} className="text-sm text-muted">
-          {checked ? DESCRIPTION.on : DESCRIPTION.off}
+          {checked ? REPLANNING_DESCRIPTION.on : REPLANNING_DESCRIPTION.off}
         </span>
       </div>
       <Switch

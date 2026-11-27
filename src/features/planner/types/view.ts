@@ -43,12 +43,11 @@ export type PlanAreaView =
       readonly replanningNote: string;
     };
 
-/** Field-level messages the configuration panel can display (wired to validation in Prompt 3). */
-export interface ConfigurationErrors {
-  readonly examDate?: string | undefined;
-  readonly dailyMinutes?: string | undefined;
-  readonly subjects?: string | undefined;
-}
+/** The four learner inputs (assessment p.1). */
+export type ConfigurationField = 'examDate' | 'dailyMinutes' | 'subjects' | 'adjustWhenBehind';
+
+/** Field-level validation messages, produced by `validatePlannerDraft`. */
+export type ConfigurationErrors = Partial<Readonly<Record<ConfigurationField, string>>>;
 
 /** Unvalidated, learner-editable form values. `dailyMinutes` stays a string so invalid input is kept. */
 export interface ConfigurationDraft {

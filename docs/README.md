@@ -2,7 +2,7 @@
 
 Engineering documentation for the AIRMAN AI Frontend Engineering Assessment. The original brief, [`AIRMAN_AI_Frontend_Assessment.pdf`](../AIRMAN_AI_Frontend_Assessment.pdf) (7 pages), is the source of truth. Where it conflicts with these docs, the PDF wins.
 
-**Current phase:** Prompt 1 complete (project foundation verified 27 Nov 2026). The planner feature is not implemented.
+**Current phase:** Prompt 3 complete (27 Nov 2026): BIKI-styled workspace UI plus a working, validated configuration form. Plan generation (mock API) starts in Prompt 4.
 
 | Document | Purpose |
 |---|---|
@@ -10,6 +10,7 @@ Engineering documentation for the AIRMAN AI Frontend Engineering Assessment. The
 | [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) | Every PDF requirement with an ID and page reference, plus open interpretation questions |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | 10-prompt roadmap with scope, dependencies, acceptance criteria and verification per stage |
 | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) | Proposed layers, folders, data models, API adapter, mock server, state, concurrency, persistence, testing |
+| [DESIGN_REFERENCE.md](DESIGN_REFERENCE.md) | Record of the BIKI references inspected (URLs, dates, method), observations and deliberate adaptations |
 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) | BIKI reference (live-verified 27 Nov 2026), tokens with contrast ratios, typography, spacing, components, responsive targets |
 | [STATE_MATRIX.md](STATE_MATRIX.md) | Working state matrix expanded from the PDF's 15 mandatory rows, with expected UI, recovery, evidence and status |
 | [TEST_PLAN.md](TEST_PLAN.md) | Test strategy and cases mapped to the PDF's mandatory tests and state rows |

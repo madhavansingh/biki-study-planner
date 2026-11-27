@@ -12,7 +12,7 @@ Source of truth: [`AIRMAN_AI_Frontend_Assessment.pdf`](../AIRMAN_AI_Frontend_Ass
 | `NOT IMPLEMENTED` | No code exists yet |
 | `VERIFIED` | Implemented and evidenced (command output, test, screenshot) |
 
-All requirements are currently `NOT IMPLEMENTED`.
+Implementation progress is tracked in [STATE_MATRIX.md](STATE_MATRIX.md) and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). As of Prompt 3 (27 Nov 2026), R-CTRL-01..07, R-VAL-01..07 and the validity half of R-COMP-01 are implemented and tested; R-CTRL-08 (observable switch outcome) waits for the mock API in Prompt 4. Everything else is `NOT IMPLEMENTED`.
 
 ---
 
@@ -244,7 +244,7 @@ These are not answered by the PDF. Proposed resolutions are logged in [DECISIONS
 | Q1 | Which days are "study days"? Does the window start on the demo date (7 Dec) or the day after, and does the exam day itself count? | R-SCOPE-01, R-VAL-02 |
 | Q2 | Is there a maximum exam date? The PDF only sets a lower bound. With a 7-day cap, a far-future exam still yields ≤7 study days. | R-VAL-02, R-SCOPE-01 |
 | Q3 | What exact observable change should the replanning switch produce? PDF: "a visible mock response or scheduling outcome". | R-CTRL-08, SM-04 |
-| Q4 | Which input control for duration? A slider/select cannot express an invalid duration, yet invalid duration must be a demonstrable state (SM-03). | R-CTRL-02, R-VAL-05 |
+| Q4 | Which input control for duration? A slider/select cannot express an invalid duration, yet invalid duration must be a demonstrable state (SM-03). **Resolved (D-09):** number input + ±15 steppers + presets. | R-CTRL-02, R-VAL-05 |
 | Q5 | What is `expectedVersion` scoped to — the plan or the individual session? | R-API-03 |
 | Q6 | What timeout threshold separates "slow response" (SM-05) from "timeout" (SM-10)? | SM-05, SM-10 |
 | Q7 | Where should the submitted `STATE_MATRIX.md`, `AI_USAGE.md` and `REPORT.md` live — repo root or `docs/`? | R-SUB-03…05 |

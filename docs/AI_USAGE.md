@@ -8,7 +8,7 @@ This is a living record. Entries describe only what has actually happened. Nothi
 
 | Tool | Used for | Period |
 |---|---|---|
-| Claude Code (Claude desktop app, model Claude Opus 5.5) | Reading the assessment PDF, inspecting the BIKI reference site, drafting project documentation | Prompts 0–1 — 27 Nov 2026 |
+| Claude Code (Claude desktop app, model Claude Opus 5.5) | Reading the assessment PDF, inspecting the BIKI reference site in the built-in browser, writing code, tests and documentation, running checks | Prompts 0–3 — 27 Nov 2026 |
 
 Future tools are added here when used.
 
@@ -18,7 +18,9 @@ Future tools are added here when used.
 |---|---|---|---|
 | Prompt 0 | Documentation | Extracted requirements from the 7-page PDF with page references; extracted the PDF's hyperlink targets; read computed styles from https://mybiki.in/ in a browser; computed WCAG contrast ratios for the reference tokens; drafted all files in `docs/` and `CLAUDE.md` | Owner to review every document and accept or change `PROPOSED` decisions |
 | Prompt 1 | Project setup | Checked current npm versions and peer ranges; scaffolded a reference Vite template outside the repo; wrote config (TS, Vite, Vitest, ESLint, Prettier, env), folder skeleton, foundational types and app shell; ran install, typecheck, lint, test, build and a browser check | Owner to review config and types before Prompt 2 |
-| Prompts 2–10 | — | PENDING | PENDING |
+| Prompt 2 | Design research + UI | Inspected mybiki.in, `#teachers` and `#planner` (screenshots + computed styles); confirmed the PDF has no embedded reference images; computed contrast for derived colours; implemented tokens, primitives and workspace components; checked 1440/768/390 and keyboard in the browser | Owner to review visual fidelity and the adaptations in DESIGN_REFERENCE.md |
+| Prompt 3 | Form state + validation | Wrote validation, calendar-date and reducer tests before their implementations (TDD); implemented `usePlannerForm`, the demo-date provider and the selection summary; verified in the browser, including an env-injected build | Owner to review validation messages and D-28..D-31 |
+| Prompts 4–10 | — | PENDING | PENDING |
 
 ## 3. Representative prompts
 
@@ -50,7 +52,7 @@ Candidate for the owner to verify: the WCAG contrast table in [DESIGN_SYSTEM.md 
 | Item | Source | Licence | Status |
 |---|---|---|---|
 | Starter code | Config modelled on `create-vite@9.4.0` `react-ts` template (scaffolded outside the repo for reference; no template assets copied) | MIT (Vite) | Prompt 1 |
-| UI components | None yet | — | PENDING |
-| Font: Inter (proposed) | rsms/inter | SIL Open Font License 1.1 | PROPOSED — confirm when added |
-| Icons | None yet | — | PENDING |
+| UI components | Written for this project; no component library | — | Prompt 2 |
+| Font: Inter Variable | `@fontsource-variable/inter` 5.3.0 (rsms/inter) | SIL Open Font License 1.1 | Added Prompt 2 |
+| Icons | `lucide-react` 1.82.0 | ISC | Added Prompt 2 |
 | Images / assets | None. Synthetic content only | — | — |

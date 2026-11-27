@@ -1,6 +1,6 @@
 # Implementation Plan — 10-Prompt Roadmap
 
-**Prompt 1 is complete and verified; Prompts 2–10 have not started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
+**Prompts 1–3 are complete and verified; Prompts 4–10 have not started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
 
 Git is handled manually by the owner after each stage. The assistant never stages, commits or pushes.
 
@@ -8,8 +8,8 @@ Git is handled manually by the owner after each stage. The assistant never stage
 |---|---|---|---|
 | 0 | Documentation foundation | — | Done (this set of docs) |
 | 1 | Project architecture and application setup | R-FRAME-01, R-ARCH-01, R-TEST-01, R-SUB-02 | COMPLETED 27 Nov 2026 (verified) |
-| 2 | BIKI design research and interface implementation | R-VIS-*, R-RESP-02..05 | NOT STARTED |
-| 3 | Core functionality and validation | R-CTRL-*, R-VAL-*, SM-01..04 | NOT STARTED |
+| 2 | BIKI design research and interface implementation | R-VIS-*, R-RESP-02..05 | COMPLETED 27 Nov 2026 (verified) |
+| 3 | Core functionality and validation | R-CTRL-*, R-VAL-*, SM-01..04 | COMPLETED 27 Nov 2026 (verified) |
 | 4 | Typed mock API and plan generation | R-API-*, R-PLAN-*, R-SCOPE-*, SM-05..07 | NOT STARTED |
 | 5 | Session management and progress | R-COMP-*, R-PROG-*, SM-08 | NOT STARTED |
 | 6 | Error handling and retry/recovery | SM-09..12, R-SM-02 | NOT STARTED |
@@ -40,16 +40,18 @@ Git is handled manually by the owner after each stage. The assistant never stage
 - **Requirements:** R-VIS-01..09, R-RESP-02..05, R-A11Y-06/07 (baseline).
 - **Acceptance:** tokens only (no ad-hoc hex in components); control heights aligned at 44px; contrast rules respected; adaptations logged.
 - **Verification:** browser check at three widths; contrast spot checks; update DESIGN_SYSTEM.md with confirmed values.
+- **Result (27 Nov 2026):** Live research of mybiki.in, `#teachers` and `#planner` (screenshots and computed styles), recorded in [DESIGN_REFERENCE.md](DESIGN_REFERENCE.md). The PDF has no embedded reference screenshots, only the AIRMAN logo. Implemented tokens, Inter Variable (self-hosted), UI primitives, header, three-area workspace, plan and progress state components, and a dev-only UI-state preview (`?preview=<id>`). Browser-checked at 1440/768/390: no horizontal overflow, smallest text 12px (eyebrows only), keyboard pass OK, no console errors. The production build excludes the dev preview. `typecheck`, `lint`, `test` (6 files / 28 tests), `build` and `format:check` exited 0. Dependencies added: `lucide-react`, `@fontsource-variable/inter` (D-25, D-12). *Docs note:* this result and the Prompt 2 rows in DECISIONS/AI_USAGE/TECHNICAL_ARCHITECTURE were written during Prompt 3, because the Prompt 2 session ended before its doc pass.
 
 ## Prompt 3 — Study Planner core functionality and validation
 
 - **Objective:** working form with validation and the replanning switch.
-- **Scope:** `domain/formValidation.ts`, `usePlannerForm`, date/minutes/subjects/switch controls, inline errors, Generate enablement, context summary, empty state, Asia/Kolkata + injectable clock utilities.
+- **Scope:** `features/planner/utils/validation.ts`, `formState.ts`, `usePlannerForm`, date/minutes/subjects/switch controls, inline errors, Generate enablement, selection summary, injectable demo date (`VITE_DEMO_DATE`) and calendar-date utilities.
 - **Expected output:** SM-01, SM-02, SM-03a–d demonstrable; switch has visible explanation.
 - **Dependencies:** Prompt 2.
 - **Requirements:** R-CTRL-01..08, R-VAL-01..07, R-COMP-01 (validity part), SM-01..03.
 - **Acceptance:** invalid states explain field + correction; editing one field never clears another; Generate disabled when invalid.
 - **Verification:** unit tests U-FORM-*; manual keyboard pass of form.
+- **Result (27 Nov 2026):** Implemented the canonical form reducer, `usePlannerForm` (validation, visible-error policy, re-validating submit boundary, in-flight duplicate guard), pure validators with what/why/how messages, calendar-date utilities with no time-zone conversion, a `DemoDateProvider` fed by `VITE_DEMO_DATE` (fallback 2026-12-07), a selection summary and a dev-stage "settings validated" notice. No API call and no plan is created. `typecheck`, `lint`, `test` (12 files / 116 tests), `build` and `format:check` exited 0. Browser (dev server, 1440 and 390): rejected 7 Dec 2026 ("can't be today"); "50" gave no error while typing and the step error after blur; "+" snapped 50→60; subjects selected with Space; Generate enabled only when valid; the notice appeared and the plan area stayed "No study plan yet"; no console errors; no overflow at 390. A build with `VITE_DEMO_DATE=2027-01-10` showed "Sun, 10 Jan 2027" and `min=2027-01-11`. Added dev dependency `@testing-library/user-event`.
 
 ## Prompt 4 — Typed mock API and study plan generation
 

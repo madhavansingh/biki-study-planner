@@ -60,6 +60,8 @@ Node ≥ 22.12, npm. Run from the repo root.
 
 `test:e2e` (Playwright) is added in Prompt 9. Path alias: `@/` → `src/`.
 
+Demo date: set `VITE_DEMO_DATE=YYYY-MM-DD` in `.env.local` (default 2026-12-07). Dev-only UI-state preview: `http://localhost:5173/?preview=<id>` (ids in `src/dev/designPreview.ts`).
+
 ## Status labels
 
 `REQUIRED` · `PROPOSED` · `PENDING VERIFICATION` · `NOT IMPLEMENTED` · `VERIFIED` — definitions in `docs/README.md`.

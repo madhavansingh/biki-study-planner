@@ -1,43 +1,64 @@
 import { CalendarRange, Sparkles } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { IconTile } from '@/components/ui/IconTile';
+import { Spinner } from '@/components/ui/Spinner';
 
 import { CONFIGURATION_FIELD_IDS } from '../fieldIds';
 import type { Subject } from '../types/planner';
-import type { ConfigurationDraft, ConfigurationErrors } from '../types/view';
+import type { ConfigurationDraft, ConfigurationErrors, ConfigurationField } from '../types/view';
 import { DailyTimeSelector } from './DailyTimeSelector';
 import { ExamDateField } from './ExamDateField';
 import { ReplanningToggle } from './ReplanningToggle';
+import { SelectionSummary } from './SelectionSummary';
 import { SubjectSelector } from './SubjectSelector';
 
 interface ConfigurationPanelProps {
   readonly draft: ConfigurationDraft;
-  readonly errors?: ConfigurationErrors | undefined;
+  /** Errors to display inline (touched fields, or all after a submit attempt). */
+  readonly visibleErrors: ConfigurationErrors;
+  /** Every current error; drives the selection summary. */
+  readonly allErrors: ConfigurationErrors;
   readonly examDateHint: string;
+  readonly examDateMin: string;
   readonly onExamDateChange: (value: string) => void;
-  readonly onDailyMinutesChange: (value: string) => void;
+  readonly onDailyMinutesChange: (value: string, options: { readonly commit: boolean }) => void;
   readonly onSubjectToggle: (subject: Subject) => void;
   readonly onReplanningChange: (checked: boolean) => void;
-  /** When set, Generate is disabled and this text explains why (R-COMP-01). */
-  readonly generateDisabledReason?: string | undefined;
-  readonly onGenerate?: (() => void) | undefined;
+  readonly onFieldBlur: (field: ConfigurationField) => void;
+  /** Generate is enabled only when the form is valid and nothing is submitting (R-COMP-01). */
+  readonly canGenerate: boolean;
+  readonly isSubmitting: boolean;
+  /** Explains why Generate is unavailable, e.g. which fields still need attention. */
+  readonly generateBlocker: string | null;
+  readonly onSubmit: () => void;
+  /** Optional status shown under the Generate button. */
+  readonly statusMessage?: ReactNode;
 }
 
-/** Configuration area (R-FEAT-02). Purely presentational: values and handlers come from props. */
+const REASON_ID = 'generate-reason';
+
+/** Configuration area (R-FEAT-02). Presentational: state and validation live in `usePlannerForm`. */
 export function ConfigurationPanel({
   draft,
-  errors,
+  visibleErrors,
+  allErrors,
   examDateHint,
+  examDateMin,
   onExamDateChange,
   onDailyMinutesChange,
   onSubjectToggle,
   onReplanningChange,
-  generateDisabledReason,
-  onGenerate,
+  onFieldBlur,
+  canGenerate,
+  isSubmitting,
+  generateBlocker,
+  onSubmit,
+  statusMessage,
 }: ConfigurationPanelProps) {
-  const generateDisabled = Boolean(generateDisabledReason) || !onGenerate;
+  const reason = isSubmitting ? 'Checking your settings…' : generateBlocker;
 
   return (
     <Card as="section" aria-labelledby="configuration-title" className="p-5 sm:p-6">
@@ -57,7 +78,7 @@ export function ConfigurationPanel({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          if (onGenerate && !generateDisabledReason) onGenerate();
+          onSubmit();
         }}
         className="mt-6 flex flex-col gap-6"
       >
@@ -65,43 +86,58 @@ export function ConfigurationPanel({
           <ExamDateField
             id={CONFIGURATION_FIELD_IDS.examDate}
             value={draft.examDate}
+            min={examDateMin}
             onChange={onExamDateChange}
+            onBlur={() => {
+              onFieldBlur('examDate');
+            }}
             hint={examDateHint}
-            error={errors?.examDate}
+            error={visibleErrors.examDate}
           />
           <DailyTimeSelector
             id={CONFIGURATION_FIELD_IDS.dailyMinutes}
             value={draft.dailyMinutes}
             onChange={onDailyMinutesChange}
-            error={errors?.dailyMinutes}
+            onBlur={() => {
+              onFieldBlur('dailyMinutes');
+            }}
+            error={visibleErrors.dailyMinutes}
           />
         </div>
         <SubjectSelector
           id={CONFIGURATION_FIELD_IDS.subjects}
           selected={draft.subjects}
           onToggle={onSubjectToggle}
-          error={errors?.subjects}
+          error={visibleErrors.subjects}
         />
         <ReplanningToggle
           id={CONFIGURATION_FIELD_IDS.replanning}
           checked={draft.adjustWhenBehind}
           onCheckedChange={onReplanningChange}
         />
-        <div className="flex flex-col gap-2 border-t border-border pt-5">
+        <SelectionSummary draft={draft} errors={allErrors} />
+        <div className="flex flex-col gap-3 border-t border-border pt-5">
           <Button
             type="submit"
             fullWidth
-            disabled={generateDisabled}
-            aria-describedby={generateDisabledReason ? 'generate-reason' : undefined}
-            icon={<Sparkles aria-hidden="true" className="size-4" />}
+            disabled={!canGenerate}
+            aria-describedby={reason ? REASON_ID : undefined}
+            icon={
+              isSubmitting ? (
+                <Spinner className="size-4" />
+              ) : (
+                <Sparkles aria-hidden="true" className="size-4" />
+              )
+            }
           >
             Generate plan
           </Button>
-          {generateDisabledReason ? (
-            <p id="generate-reason" className="text-center text-sm text-muted">
-              {generateDisabledReason}
+          {reason ? (
+            <p id={REASON_ID} className="text-center text-sm text-muted">
+              {reason}
             </p>
           ) : null}
+          {statusMessage}
         </div>
       </form>
     </Card>

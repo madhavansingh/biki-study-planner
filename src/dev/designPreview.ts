@@ -4,18 +4,12 @@
  * always rendered with a "Design preview" label. Replaced by scenario fixtures in Prompt 4.
  */
 import type { SessionId, StudySession, Subject } from '@/features/planner/types/planner';
-import type {
-  ConfigurationErrors,
-  DayPlanView,
-  PlanAreaView,
-  PlanContext,
-} from '@/features/planner/types/view';
+import type { DayPlanView, PlanAreaView, PlanContext } from '@/features/planner/types/view';
 import type { ProgressView } from '@/features/progress/types/progress';
 import type { IsoDate, IsoDateTime } from '@/types/common';
 
 export type PreviewStateId =
   | 'firstVisit'
-  | 'formErrors'
   | 'loading'
   | 'error'
   | 'emptyResult'
@@ -26,7 +20,6 @@ export type PreviewStateId =
 
 export const PREVIEW_STATES: readonly { readonly id: PreviewStateId; readonly label: string }[] = [
   { id: 'firstVisit', label: 'First visit / no plan' },
-  { id: 'formErrors', label: 'Form errors (illustrative messages)' },
   { id: 'loading', label: 'Generating / loading' },
   { id: 'error', label: 'Generation error' },
   { id: 'emptyResult', label: 'Successful response, zero sessions' },
@@ -123,16 +116,9 @@ export function summarisePreview(days: readonly DayPlanView[]): ProgressView {
   };
 }
 
-const PREVIEW_ERRORS: ConfigurationErrors = {
-  examDate: 'Choose an exam date after Mon, 7 Dec 2026 (8 Dec 2026 or later).',
-  dailyMinutes: 'Enter 30–240 minutes in steps of 15, for example 45 or 60.',
-  subjects: 'Choose at least one subject.',
-};
-
 export interface PreviewViews {
   readonly plan: PlanAreaView;
   readonly progress: ProgressView;
-  readonly errors?: ConfigurationErrors;
 }
 
 const REPLANNING_NOTE =
@@ -156,8 +142,6 @@ export function getPreviewViews(id: PreviewStateId): PreviewViews {
   switch (id) {
     case 'firstVisit':
       return { plan: { kind: 'noPlan' }, progress: { status: 'noPlan' } };
-    case 'formErrors':
-      return { plan: { kind: 'noPlan' }, progress: { status: 'noPlan' }, errors: PREVIEW_ERRORS };
     case 'loading':
       return { plan: { kind: 'loading' }, progress: { status: 'noPlan' } };
     case 'error':

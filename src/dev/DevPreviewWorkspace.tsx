@@ -28,11 +28,7 @@ export function DevPreviewWorkspace() {
   return (
     <>
       <WorkspaceMain>
-        <PlannerWorkspace
-          planView={views.plan}
-          progressView={views.progress}
-          configurationErrors={views.errors}
-        />
+        <PlannerWorkspace planView={views.plan} progressView={views.progress} />
       </WorkspaceMain>
       <DevPreviewPanel value={stateId} onChange={handleChange} />
     </>

@@ -7,12 +7,16 @@ import { cn } from '@/lib/cn';
 import { formatDuration } from '@/lib/format';
 
 import { DAILY_MINUTES } from '../constants';
+import { stepDailyMinutes } from '../utils/dailyMinutes';
+import { parseDailyMinutes } from '../utils/validation';
 
 interface DailyTimeSelectorProps {
   readonly id: string;
   /** Raw text so out-of-range or partial input is preserved for validation (Prompt 3). */
   readonly value: string;
-  readonly onChange: (value: string) => void;
+  /** `commit` is false while typing and true for steppers and presets. */
+  readonly onChange: (value: string, options: { readonly commit: boolean }) => void;
+  readonly onBlur: () => void;
   readonly error?: string | undefined;
 }
 
@@ -26,17 +30,10 @@ const PRESETS: readonly { readonly minutes: number; readonly label: string }[] =
 
 const HINT = `${String(DAILY_MINUTES.min)}–${String(DAILY_MINUTES.max)} minutes, in ${String(DAILY_MINUTES.step)}-minute steps.`;
 
-function stepFrom(value: string, direction: 1 | -1): string {
-  const current = Number.parseInt(value, 10);
-  const base = Number.isNaN(current) ? DAILY_MINUTES.min : current;
-  const next = base + direction * DAILY_MINUTES.step;
-  return String(Math.min(DAILY_MINUTES.max, Math.max(DAILY_MINUTES.min, next)));
-}
-
 /** Number input with ±15 steppers and quick presets (DECISIONS D-09). */
-export function DailyTimeSelector({ id, value, onChange, error }: DailyTimeSelectorProps) {
-  const parsed = Number.parseInt(value, 10);
-  const readout = Number.isNaN(parsed) || parsed <= 0 ? null : formatDuration(parsed);
+export function DailyTimeSelector({ id, value, onChange, onBlur, error }: DailyTimeSelectorProps) {
+  const parsed = parseDailyMinutes(value);
+  const readout = parsed === null || parsed <= 0 ? null : formatDuration(parsed);
 
   return (
     <Field
@@ -55,8 +52,9 @@ export function DailyTimeSelector({ id, value, onChange, error }: DailyTimeSelec
       <div className="flex items-stretch gap-2">
         <StepButton
           label={`Decrease by ${String(DAILY_MINUTES.step)} minutes`}
+          disabled={parsed !== null && parsed <= DAILY_MINUTES.min}
           onClick={() => {
-            onChange(stepFrom(value, -1));
+            onChange(stepDailyMinutes(value, -1), { commit: true });
           }}
         >
           <Minus aria-hidden="true" className="size-5" />
@@ -72,8 +70,10 @@ export function DailyTimeSelector({ id, value, onChange, error }: DailyTimeSelec
             step={DAILY_MINUTES.step}
             value={value}
             onChange={(event) => {
-              onChange(event.target.value);
+              onChange(event.target.value, { commit: false });
             }}
+            onBlur={onBlur}
+            aria-required="true"
             aria-invalid={error ? true : undefined}
             aria-describedby={fieldDescribedBy(id, HINT, error)}
             className={cn(
@@ -90,8 +90,9 @@ export function DailyTimeSelector({ id, value, onChange, error }: DailyTimeSelec
         </div>
         <StepButton
           label={`Increase by ${String(DAILY_MINUTES.step)} minutes`}
+          disabled={parsed !== null && parsed >= DAILY_MINUTES.max}
           onClick={() => {
-            onChange(stepFrom(value, 1));
+            onChange(stepDailyMinutes(value, 1), { commit: true });
           }}
         >
           <Plus aria-hidden="true" className="size-5" />
@@ -107,7 +108,7 @@ export function DailyTimeSelector({ id, value, onChange, error }: DailyTimeSelec
               aria-pressed={selected}
               aria-label={`${formatDuration(preset.minutes)} per day`}
               onClick={() => {
-                onChange(String(preset.minutes));
+                onChange(String(preset.minutes), { commit: true });
               }}
               className={cn(
                 'h-9 rounded-lg border text-sm font-semibold transition-colors',
@@ -127,17 +128,19 @@ export function DailyTimeSelector({ id, value, onChange, error }: DailyTimeSelec
 
 interface StepButtonProps {
   readonly label: string;
+  readonly disabled: boolean;
   readonly onClick: () => void;
   readonly children: ReactNode;
 }
 
-function StepButton({ label, onClick, children }: StepButtonProps) {
+function StepButton({ label, disabled, onClick, children }: StepButtonProps) {
   return (
     <button
       type="button"
       aria-label={label}
+      disabled={disabled}
       onClick={onClick}
-      className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-control-border bg-white text-ink hover:bg-off-white"
+      className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-control-border bg-white text-ink hover:bg-off-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white"
     >
       {children}
     </button>

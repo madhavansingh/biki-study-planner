@@ -1,6 +1,6 @@
 # Technical Architecture
 
-**Status:** Toolchain and folder structure `VERIFIED` in Prompt 1 (27 Nov 2026, see §3 and §14). Everything about runtime behaviour (adapter, mock server, state, concurrency, persistence) is still `PROPOSED` and `NOT IMPLEMENTED`. Requirement IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md).
+**Status:** Toolchain and folders `VERIFIED` (Prompt 1). UI component architecture `IMPLEMENTED` (Prompt 2, §3). Form state, validation and demo-date injection `IMPLEMENTED + TESTED` (Prompt 3, §15). Adapter, mock server, server state, concurrency and persistence (§5–§10) are still `PROPOSED` / `NOT IMPLEMENTED`. Requirement IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md).
 
 ## 1. Architectural goals
 
@@ -35,53 +35,53 @@
 
 Dependencies point **downward only**. Components never import `services/mock/`. The scenario selector is the only UI that talks to the mock layer, and it is excluded from production builds.
 
-## 3. Folder organisation — `VERIFIED` (Prompt 1)
-
-Created in Prompt 1. Empty folders hold a `.gitkeep` until their stage adds code. Planned contents are shown in brackets with the stage that adds them.
+## 3. Folder organisation — as implemented (Prompts 1–3)
 
 ```
-.
-├── index.html                  Vite entry HTML
-├── package.json / package-lock.json
-├── vite.config.ts              React + Tailwind plugins, `@` alias, dev port 5173 (strict)
-├── vitest.config.ts            Merges vite config; jsdom, globals, setup file
-├── tsconfig.json               Project references → tsconfig.app.json, tsconfig.node.json
-├── eslint.config.js            Flat config, typescript-eslint strictTypeChecked
-├── .prettierrc.json / .prettierignore
-├── .env.example                VITE_* convention (public values only)
-├── public/
-└── src/
-    ├── main.tsx                Root render, StrictMode, providers, global CSS
-    ├── vite-env.d.ts           Typed ImportMetaEnv
-    ├── app/
-    │   ├── App.tsx             Shell (placeholder) → PlannerWorkspace [P2–P5]
-    │   ├── App.test.tsx        Smoke test
-    │   └── providers/AppProviders.tsx   [QueryClient P4, ClockProvider P3]
-    ├── components/
-    │   ├── ui/                 [Button, Card, Field, Chip, Switch, Badge, Alert, Spinner, Dialog — P2/P8]
-    │   └── layout/             [Page shell, header, workspace grid — P2]
-    ├── features/
-    │   ├── planner/
-    │   │   ├── constants.ts    Assessment constants (subjects, minute bounds, limits, demo date, TZ, label)
-    │   │   ├── types/planner.ts   Subject, PlannerInput, StudySession, StudyPlan, SessionCompletion*
-    │   │   ├── components/     [ConfigPanel, PlanBoard, SessionCard, EmptyState, ErrorBanner — P2–P6]
-    │   │   ├── hooks/          [usePlannerForm, useGeneratePlan, useSetSessionCompletion — P3–P7]
-    │   │   ├── services/       [plan-validation, retry policy — P4–P7]
-    │   │   └── utils/          [form validation, date helpers — P3]
-    │   └── progress/
-    │       ├── components/     [ProgressSummary — P5]
-    │       ├── hooks/          [useProgress — P5]
-    │       └── utils/          [deriveProgress — P5]
-    ├── services/
-    │   ├── api/types.ts        PlannerApi contract, OperationId, ApiError, ApiResponse, RequestStatus
-    │   └── mock/types.ts       ScenarioId, ScenarioConfig (dev-only layer) [server, fixtures, selector — P4]
-    ├── lib/                    [clock + Asia/Kolkata formatting, storage helpers — P3/P7]
-    ├── hooks/                  [cross-feature hooks, if any]
-    ├── types/common.ts         Brand, IsoDate, IsoDateTime, DisplayTimeZone
-    ├── utils/                  [generic helpers, if any]
-    ├── styles/index.css        Tailwind import + reference colour tokens (@theme)
-    └── test/setup.ts           jest-dom matchers, RTL cleanup
+src/
+├── main.tsx                       Root render: StrictMode → AppProviders → App, global CSS
+├── vite-env.d.ts                  Typed ImportMetaEnv (VITE_DEMO_DATE)
+├── app/
+│   ├── App.tsx                    Skip link, AppHeader; DEV → DevPreviewWorkspace, PROD → WorkspaceMain + PlannerWorkspace
+│   ├── WorkspaceMain.tsx          The single <main> landmark
+│   ├── demoDate.ts                Resolves VITE_DEMO_DATE once (warns + falls back on invalid)       [P3]
+│   ├── demoLearner.ts, initialViews.ts   Synthetic header learner; first-visit view models
+│   └── providers/                 AppProviders → DemoDateProvider [P3] (QueryClient arrives P4)
+├── components/
+│   ├── ui/                        Button, Card, Badge, IconTile, Field/FieldError, fieldDescribedBy,
+│   │                              Switch, Spinner, Skeleton, StatePanel                               [P2]
+│   └── layout/                    AppHeader, BikiWordmark, WorkspaceLayout                             [P2]
+├── features/
+│   ├── planner/
+│   │   ├── constants.ts           Subjects, minute bounds, plan limits, demo date, TZ, switch label + descriptions
+│   │   ├── fieldIds.ts, subjects.ts   DOM ids; subject icon/tint/accent map
+│   │   ├── types/planner.ts       Domain: Subject, PlannerInput, StudySession, StudyPlan, …
+│   │   ├── types/view.ts          View models: ConfigurationDraft, ConfigurationErrors/Field, PlanAreaView, …
+│   │   ├── utils/validation.ts    Pure validators + validatePlannerDraft → PlannerInput                [P3]
+│   │   ├── utils/formState.ts     Canonical form reducer, visible-error selector, Generate blockers    [P3]
+│   │   ├── utils/dailyMinutes.ts  Stepper snapping to the 15-minute grid                               [P3]
+│   │   ├── hooks/usePlannerForm.ts  Form state + validation + submit boundary                          [P3]
+│   │   ├── components/            ConfigurationPanel, ExamDateField, DailyTimeSelector, SubjectSelector,
+│   │   │                          ReplanningToggle, SelectionSummary [P3], ValidatedSubmissionNotice [P3],
+│   │   │                          StudyPlanSection, DayGroup, StudySessionCard, SessionCompletionControl,
+│   │   │                          SubjectLabel, PlanContextBar, Plan{Empty,Loading,Error,EmptyResult}State,
+│   │   │                          DesignPreviewNotice, WorkspaceIntro, PlannerWorkspace
+│   │   └── services/              [plan validation, retry policy — P4–P7]
+│   └── progress/
+│       ├── types/progress.ts      ProgressView union (noPlan / unavailable / empty / ready)             [P2]
+│       ├── components/            ProgressSummary, ProgressStat, ProgressBar                           [P2]
+│       └── hooks/, utils/         [deriveProgress — P5]
+├── services/api/types.ts          PlannerApi contract, OperationId, ApiError, ApiResponse, RequestStatus
+├── services/mock/types.ts         ScenarioId, ScenarioConfig [server, fixtures, selector — P4]
+├── dev/                           DEV ONLY: DevPreviewWorkspace, DevPreviewPanel, designPreview fixtures [P2]
+├── hooks/useDemoDate.ts           Reads DemoDateContext                                               [P3]
+├── lib/                           cn, format (IST formatting), calendarDate [P3], demoDateContext [P3]
+├── types/common.ts                Brand, IsoDate, IsoDateTime, DisplayTimeZone
+├── styles/index.css               Inter import, Tailwind, @theme tokens, focus ring, reduced motion
+└── test/setup.ts                  jest-dom matchers, RTL cleanup
 ```
+
+**Component architecture (Prompt 2):** `PlannerWorkspace` is the only stateful container. It composes `WorkspaceLayout` (intro + three areas) and passes plain props to presentational components. Plan and progress areas render discriminated-union view models (`PlanAreaView`, `ProgressView`) with one `switch` each, so every state is explicit and testable. Components never import `services/mock/` or `dev/`.
 
 **Deviations from the suggested layout (with reasons):**
 
@@ -91,6 +91,7 @@ Created in Prompt 1. Empty folders hold a `.gitkeep` until their stage adds code
 | Top-level `domain/` (earlier proposal) | `features/*/utils` + `features/*/services` + `lib/` | Feature-oriented grouping keeps planner logic next to its components; pure modules stay React-free. |
 | `mocks/` at `src/mocks` | `src/services/mock/` | Groups the fake backend with the API contract it implements; ESLint import restriction to be added in P4 so components cannot import it. |
 | `test/` at repo root | `src/test/` (setup) + co-located `*.test.ts(x)` | Tests sit beside the code they cover; E2E specs will live in `e2e/` at repo root (P9). |
+| `features/planner/utils/date.ts` | `src/lib/calendarDate.ts` | Calendar-date logic is not planner-specific (also used by formatting and the demo-date resolver). |
 
 ## 4. Data models (`PROPOSED`)
 
@@ -282,3 +283,28 @@ Installed with npm 11.17.0 on Node 22.14.0. Exact resolved versions are in `pack
 **Path alias:** `@/*` → `src/*` (tsconfig `paths` + Vite `resolve.alias`; Vitest inherits it).
 
 **Environment variables:** only `VITE_*` variables reach client code and are public. `.env.example` documents `VITE_DEMO_DATE`; `.env` and `.env.*` are git-ignored except the example. No secrets exist or are needed.
+
+## 15. Form state and validation — `IMPLEMENTED + TESTED` (Prompt 3, 27 Nov 2026)
+
+```
+ConfigurationPanel (presentational)
+   ▲ props: draft, visibleErrors, allErrors, canGenerate, generateBlocker, handlers
+PlannerWorkspace ── usePlannerForm({ demoDate: useDemoDate(), onValidSubmit })
+                        │  useReducer(plannerFormReducer)      ← single canonical state
+                        │  validatePlannerDraft(draft, demoDate) ← pure, unknown-typed inputs
+                        │  selectVisibleErrors(state, errors)   ← touched / submitAttempted policy
+                        └─ submit(): re-validate → in-flight ref guard → onValidSubmit(PlannerInput)
+```
+
+| Concern | Implementation |
+|---|---|
+| Canonical state | `PlannerFormState { draft: ConfigurationDraft; touched; submitAttempted; lastSubmittedInput }`. The draft keeps raw strings so invalid input is preserved, never reset (R-VAL-07). Every reducer branch returns a new object. |
+| Validation | `validateExamDate`, `validateDailyMinutes`, `validateSubjects`, `validateAdjustWhenBehind` return a message or `null`. `validatePlannerDraft` aggregates them and, only when all pass, returns a normalised `PlannerInput` (number minutes, subjects in canonical order). Messages say what, why and how to fix. |
+| Typed output | `PlannerInput` from `types/planner.ts` is the only thing `onValidSubmit` receives. There is no separate "validated config" type. |
+| Error visibility | Errors are computed every render; shown for touched fields, or for all after a submit attempt (D-30). |
+| Generate gate | `canGenerate = isValid && !isSubmitting`. `describeGenerateBlockers` explains what is missing (D-31). |
+| Bypass / duplicates | `submit()` validates the current draft itself and ignores calls while `inFlight.current` is true (tested with a deferred promise). |
+| Demo date | `resolveDemoDate(import.meta.env.VITE_DEMO_DATE)` → `DemoDateProvider` → `useDemoDate()`; default context value is 2026-12-07; the OS date is never read (D-29). |
+| Prompt 4 hook-in | Replace `handleValidSubmit` in `PlannerWorkspace` with the `generatePlan` mutation; `lastSubmittedInput` and `ValidatedSubmissionNotice` are removed when real request states exist. |
+
+Tests: `lib/calendarDate.test.ts`, `features/planner/utils/{validation,formState,dailyMinutes}.test.ts`, `features/planner/hooks/usePlannerForm.test.ts`, `features/planner/components/{ConfigurationPanel,PlannerWorkspace}.test.tsx`.
