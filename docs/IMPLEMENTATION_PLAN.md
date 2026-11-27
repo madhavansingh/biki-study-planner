@@ -1,13 +1,13 @@
 # Implementation Plan — 10-Prompt Roadmap
 
-**This is a roadmap only. No stage has been started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
+**Prompt 1 is complete and verified; Prompts 2–10 have not started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
 
 Git is handled manually by the owner after each stage. The assistant never stages, commits or pushes.
 
 | # | Stage | Main requirements | Status |
 |---|---|---|---|
 | 0 | Documentation foundation | — | Done (this set of docs) |
-| 1 | Project architecture and application setup | R-FRAME-01, R-ARCH-01, R-TEST-01, R-SUB-02 | NOT STARTED |
+| 1 | Project architecture and application setup | R-FRAME-01, R-ARCH-01, R-TEST-01, R-SUB-02 | COMPLETED 27 Nov 2026 (verified) |
 | 2 | BIKI design research and interface implementation | R-VIS-*, R-RESP-02..05 | NOT STARTED |
 | 3 | Core functionality and validation | R-CTRL-*, R-VAL-*, SM-01..04 | NOT STARTED |
 | 4 | Typed mock API and plan generation | R-API-*, R-PLAN-*, R-SCOPE-*, SM-05..07 | NOT STARTED |
@@ -23,12 +23,13 @@ Git is handled manually by the owner after each stage. The assistant never stage
 ## Prompt 1 — Project architecture and application setup
 
 - **Objective:** a runnable, strictly typed React + TypeScript + Tailwind skeleton with the agreed folder structure and quality scripts.
-- **Scope:** Vite React-TS scaffold; Tailwind; ESLint; Vitest + RTL; Playwright install; `tsconfig` strict; scripts `dev`, `build`, `typecheck`, `lint`, `test`, `test:e2e`; folder skeleton from TECHNICAL_ARCHITECTURE §3; `ClockProvider` stub with demo date; root `README.md` setup section.
+- **Scope:** Vite React-TS scaffold; Tailwind; ESLint; Vitest + RTL; `tsconfig` strict; scripts `dev`, `build`, `typecheck`, `lint`, `test`; folder skeleton from TECHNICAL_ARCHITECTURE §3; root `README.md` setup section. *(Changed during Prompt 1: Playwright and `test:e2e` moved to Prompt 9 and `ClockProvider` to Prompt 3, so no unused dependencies or stubs are added early — DECISIONS D-22.)*
 - **Expected output:** app renders a placeholder workspace shell; lockfile committed by owner.
 - **Dependencies:** Prompt 0 docs; approval of DECISIONS D-05..D-08 (tooling).
 - **Requirements covered:** R-FRAME-01, R-ARCH-01 (structure), R-TEST-01 (scripts exist), R-SUB-02 (lockfile, README).
 - **Acceptance criteria:** `npm install`, `npm run dev`, `typecheck`, `lint`, `test` (one smoke test), `build` all succeed; no unnecessary dependencies.
 - **Verification:** run each command and paste outcomes into the stage summary; open the dev server in a browser.
+- **Result (27 Nov 2026):** `npm install` OK (0 vulnerabilities); `npm run typecheck`, `lint`, `test` (1 file, 2 tests), `build` all exit 0; `format:check` clean; dev server on http://localhost:5173 rendered the shell (cream background, ink text, Inter stack) with no console errors. Outstanding: npm blocked the optional `fsevents` install script (harmless; see stage summary).
 
 ## Prompt 2 — BIKI design research and interface implementation
 
@@ -103,7 +104,7 @@ Git is handled manually by the owner after each stage. The assistant never stage
 ## Prompt 9 — Automated testing and verification
 
 - **Objective:** complete the mandated test suite and quality gates.
-- **Scope:** fill gaps in TEST_PLAN.md; E2E-POS and E2E-FAIL; coverage report; build/typecheck/lint.
+- **Scope:** install Playwright + coverage (moved here from Prompt 1); add `test:e2e` and coverage scripts; fill gaps in TEST_PLAN.md; E2E-POS and E2E-FAIL; coverage report; build/typecheck/lint.
 - **Expected output:** all TEST_PLAN results recorded from real runs.
 - **Dependencies:** Prompts 1–8.
 - **Requirements:** R-TEST-01..08.

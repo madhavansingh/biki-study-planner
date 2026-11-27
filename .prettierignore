@@ -1,0 +1,8 @@
+dist
+coverage
+node_modules
+package-lock.json
+*.pdf
+
+# Hand-authored documentation; keep formatting as written
+*.md

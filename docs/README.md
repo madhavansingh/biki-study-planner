@@ -2,7 +2,7 @@
 
 Engineering documentation for the AIRMAN AI Frontend Engineering Assessment. The original brief, [`AIRMAN_AI_Frontend_Assessment.pdf`](../AIRMAN_AI_Frontend_Assessment.pdf) (7 pages), is the source of truth. Where it conflicts with these docs, the PDF wins.
 
-**Current phase:** Prompt 0 complete (documentation only). No application code exists.
+**Current phase:** Prompt 1 complete (project foundation verified 27 Nov 2026). The planner feature is not implemented.
 
 | Document | Purpose |
 |---|---|

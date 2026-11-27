@@ -8,9 +8,9 @@ Statuses: `APPROVED` (fixed by the assessment or the owner), `PROPOSED` (needs v
 | D-02 | 2026-11-27 | Synthetic data only | APPROVED (PDF p.1–2) |
 | D-03 | 2026-11-27 | No paid external services | APPROVED (PDF p.1) |
 | D-04 | 2026-11-27 | Typed mock API behind an adapter | APPROVED (requirement); implementation PROPOSED |
-| D-05 | 2026-11-27 | Vite + React + TypeScript strict + Tailwind | PROPOSED (Prompt 1) |
-| D-06 | 2026-11-27 | TanStack React Query for server state; Zod for runtime validation | PROPOSED (Prompt 1/4) |
-| D-07 | 2026-11-27 | Vitest + RTL + Playwright; npm lockfile | PROPOSED (Prompt 1) |
+| D-05 | 2026-11-27 | Vite + React + TypeScript strict + Tailwind | APPROVED (verified Prompt 1) |
+| D-06 | 2026-11-27 | TanStack React Query for server state; Zod for runtime validation | PROPOSED (install in Prompt 4) |
+| D-07 | 2026-11-27 | Vitest + RTL + Playwright; npm lockfile | Vitest + RTL + npm APPROVED (Prompt 1); Playwright PROPOSED (Prompt 9) |
 | D-08 | 2026-11-27 | Separation of UI, domain logic and API | APPROVED (PDF p.5) |
 | D-09 | 2026-11-27 | Duration as number input with ±15 steppers | PROPOSED (Prompt 3) |
 | D-10 | 2026-11-27 | Replanning switch behaviour | PROPOSED (Prompt 4) |
@@ -22,6 +22,12 @@ Statuses: `APPROVED` (fixed by the assessment or the owner), `PROPOSED` (needs v
 | D-16 | 2026-11-27 | Failure recovery and data integrity | APPROVED principle; mechanics PROPOSED (Prompt 6–7) |
 | D-17 | 2026-11-27 | Study-day window | PROPOSED (Prompt 3/4) |
 | D-18 | 2026-11-27 | Manual Git workflow | APPROVED (owner) |
+| D-19 | 2026-11-27 | TypeScript 6.0.x, not 7.x | APPROVED (Prompt 1) |
+| D-20 | 2026-11-27 | ESLint (flat, type-checked) instead of the template's oxlint | APPROVED (Prompt 1) |
+| D-21 | 2026-11-27 | jsdom 29.x for tests | APPROVED (Prompt 1) |
+| D-22 | 2026-11-27 | Add dependencies only in the stage that uses them | APPROVED (Prompt 1) |
+| D-23 | 2026-11-27 | No router; feature-oriented folders | APPROVED (Prompt 1) |
+| D-24 | 2026-11-27 | API methods return a result envelope, not exceptions | APPROVED as types (Prompt 1); behaviour PROPOSED (Prompt 4) |
 
 ---
 
@@ -38,13 +44,13 @@ PDF p.1. No analytics, hosted APIs, paid fonts or SaaS. All dependencies are ope
 Requirement (p.1, p.5): async mock via MSW or typed adapter, with `generatePlan`, `getPlan`, `setSessionCompletion`, deterministic delays, injectable failures, runtime validation, idempotent operation IDs.
 **Proposed implementation:** in-process typed transport + adapter (no MSW). *Why:* fewer moving parts, no service worker in tests or preview, still HTTP-shaped (status, `Retry-After`). *Revisit if* header/status modelling becomes awkward.
 
-### D-05 Build stack — PROPOSED
-Vite for fast dev/build with first-class TS; `strict: true`. Tailwind is required (p.1). *Validate:* Prompt 1 scaffold builds cleanly.
+### D-05 Build stack — APPROVED
+Vite 8.4 + React 19.3 + TypeScript (strict plus extra flags) + Tailwind 4.3 via `@tailwindcss/vite`. Tailwind is required (p.1). *Verified 27 Nov 2026:* `npm run build`, `typecheck`, `lint`, `test` all exit 0; dev server served the shell on :5173 with tokens applied and no console errors.
 
 ### D-06 React Query + Zod — PROPOSED
 React Query satisfies "React Query or equivalent" (p.5) and gives mutation state, cache and cancellation. Zod provides runtime validation + inferred types from one schema. Mutation auto-retry disabled; retry policy owned by `domain/retryPolicy.ts` so the bound is explicit and testable.
 
-### D-07 Test tooling — PROPOSED
+### D-07 Test tooling — Vitest/RTL/npm APPROVED; Playwright PROPOSED
 Vitest shares Vite config; RTL tests behaviour not implementation; Playwright for the two E2E paths and viewport screenshots. npm + `package-lock.json` for the required lockfile.
 
 ### D-08 Separation of UI, business logic and API — APPROVED
@@ -86,3 +92,21 @@ Proposal: study days start the day **after** the demo date (8 Dec 2026) and end 
 
 ### D-18 Manual Git workflow — APPROVED
 The owner performs all `git add`, `commit`, `push` and GitHub operations. The assistant may only run read-only Git commands. See [CLAUDE.md](../CLAUDE.md).
+
+### D-19 TypeScript 6.0.x — APPROVED
+`create-vite@9.4.0` now defaults to TypeScript 7.0. `typescript-eslint@8.74.0` (latest) declares `typescript >=4.8.4 <6.1.0`, so TS 7 would break type-aware linting. Pinned `typescript@~6.0.3`. *Revisit* when typescript-eslint supports 7.x.
+
+### D-20 ESLint instead of oxlint — APPROVED
+The current Vite template ships oxlint. The assessment requires lint (p.5) and the owner asked for ESLint; ESLint with `typescript-eslint` `strictTypeChecked` gives type-aware rules (floating promises, unsafe `any` flow) that matter for the async API work. A `no-restricted-syntax` rule bans `dangerouslySetInnerHTML` (R-ARCH-05). Prettier owns formatting; `eslint-config-prettier` disables conflicting rules. Markdown is excluded from Prettier so hand-written docs keep their layout.
+
+### D-21 jsdom 29.x — APPROVED
+jsdom 30–31 require Node ≥ 22.22.2; this machine runs Node 22.14.0. jsdom 29.1.1 supports `^22.13.0`, installs with no engine warnings and runs the tests. `package.json` declares `engines.node >= 22.12.0` to match Vite 8.
+
+### D-22 Stage-by-stage dependencies — APPROVED
+Only packages used now are installed. React Query + Zod arrive with the API in Prompt 4, user-event with form tests in Prompt 3, coverage/Playwright/axe in Prompts 8–9. Each is justified in this log when added (CLAUDE.md rule 11).
+
+### D-23 No router; feature-oriented folders — APPROVED
+One workspace (R-FEAT-02) → no `react-router` and no `routes/` folder. Folders are grouped by feature (`features/planner`, `features/progress`) with shared `components/ui`, `services/api` and `services/mock`. See TECHNICAL_ARCHITECTURE §3.
+
+### D-24 Result envelope — APPROVED (types)
+`PlannerApi` methods resolve to `ApiResponse<T>` (`ok`/`error`) instead of rejecting, so the type system forces every caller to handle failures (CLAUDE.md rule 9). React Query hooks in Prompt 4 will unwrap the envelope into query/mutation errors in one place.

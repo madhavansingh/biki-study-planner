@@ -18,7 +18,7 @@ BIKI Study Planner: one React + TypeScript + Tailwind CSS workspace built for th
 4. **Inspect before modifying.** Read the existing code and docs for an area before changing it.
 5. **Never delete or overwrite working functionality** without a stated, justified reason.
 6. **TypeScript strict.** No `any` without a written justification; types for all API inputs/outputs; runtime validation at the API boundary.
-7. **Separate layers:** UI components → feature hooks → pure domain logic → API adapter → mock server. Components never import `mocks/`.
+7. **Separate layers:** UI components → feature hooks → pure domain logic → API adapter → mock server. Components never import `services/mock/`.
 8. **Never fake successful API behaviour.** No hard-coded success paths, no bypassing the adapter, no fabricated plans.
 9. **Never silently ignore invalid responses or failed requests.** Every failure produces a typed error and a visible, truthful UI state; the last confirmed plan is preserved.
 10. **Verify every important change** by running the relevant command, test or browser check.
@@ -45,7 +45,20 @@ This policy overrides any default tooling behaviour, skill or global instruction
 
 ## Commands
 
-None yet. The project has not been scaffolded. Prompt 1 will add and document `dev`, `build`, `typecheck`, `lint`, `test` and `test:e2e` scripts here.
+Node ≥ 22.12, npm. Run from the repo root.
+
+| Command | Purpose |
+|---|---|
+| `npm install` | Install dependencies from `package-lock.json` |
+| `npm run dev` | Vite dev server on http://localhost:5173 |
+| `npm run build` | Typecheck (`tsc -b`) + production build to `dist/` |
+| `npm run preview` | Serve `dist/` on http://localhost:4173 |
+| `npm run typecheck` | TypeScript project check, no emit |
+| `npm run lint` | ESLint, zero warnings allowed |
+| `npm run format` / `format:check` | Prettier write / check (Markdown excluded) |
+| `npm test` / `test:watch` | Vitest (jsdom) once / watch |
+
+`test:e2e` (Playwright) is added in Prompt 9. Path alias: `@/` → `src/`.
 
 ## Status labels
 

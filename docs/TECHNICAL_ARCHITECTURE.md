@@ -1,6 +1,6 @@
 # Technical Architecture
 
-**Status:** `PROPOSED` — nothing here is implemented. Validate during Prompt 1 and update this file when decisions change. Requirement IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md).
+**Status:** Toolchain and folder structure `VERIFIED` in Prompt 1 (27 Nov 2026, see §3 and §14). Everything about runtime behaviour (adapter, mock server, state, concurrency, persistence) is still `PROPOSED` and `NOT IMPLEMENTED`. Requirement IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md).
 
 ## 1. Architectural goals
 
@@ -22,65 +22,83 @@
 │   useGeneratePlan · usePlan · useSetSessionCompletion         │  request sequencing, retry policy
 │   usePlannerForm · usePersistedState                          │
 ├───────────────────────────────────────────────────────────────┤
-│ Domain (domain/)  — pure TypeScript, no React                 │  form validation, plan validation,
+│ Domain (features/*/utils, lib/) — pure TypeScript, no React   │  form validation, plan validation,
 │   validateForm · validatePlan · deriveProgress · retryPolicy  │  progress derivation, time utils
 ├───────────────────────────────────────────────────────────────┤
-│ API adapter (api/)                                            │  typed contract, Zod parse,
+│ API adapter (services/api/)                                   │  typed contract, Zod parse,
 │   PlannerApi interface · createHttpLikeAdapter · errors       │  error normalisation, timeouts
 ├───────────────────────────────────────────────────────────────┤
-│ Mock server (mocks/)                                          │  deterministic fixtures, delays,
+│ Mock server (services/mock/)                                  │  deterministic fixtures, delays,
 │   mockServer · scenarios · fixtures · idempotencyStore        │  injected failures, localStorage
 └───────────────────────────────────────────────────────────────┘
 ```
 
-Dependencies point **downward only**. Components never import `mocks/`. The scenario selector is the only UI that talks to the mock layer, and it is excluded from production builds.
+Dependencies point **downward only**. Components never import `services/mock/`. The scenario selector is the only UI that talks to the mock layer, and it is excluded from production builds.
 
-## 3. Proposed folder organisation
+## 3. Folder organisation — `VERIFIED` (Prompt 1)
+
+Created in Prompt 1. Empty folders hold a `.gitkeep` until their stage adds code. Planned contents are shown in brackets with the stage that adds them.
 
 ```
-src/
-  app/                 App shell, providers (QueryClient, Clock), ErrorBoundary
-  components/ui/       Reusable primitives: Button, Card, Field, DateInput, NumberStepper,
-                       CheckboxChip, Switch, Badge, Alert, Spinner, Dialog/Drawer
-  features/planner/
-    components/        ConfigPanel, PlanBoard, DayColumn, SessionCard,
-                       ProgressSummary, EmptyState, ErrorBanner, RetryButton
-    hooks/             usePlannerForm, useGeneratePlan, usePlan,
-                       useSetSessionCompletion, usePersistence
-    PlannerWorkspace.tsx
-  domain/
-    types.ts           Domain types (inferred from schemas where possible)
-    formValidation.ts
-    planValidation.ts
-    progress.ts
-    retryPolicy.ts
-    time.ts            Demo clock, Asia/Kolkata formatting
-  api/
-    contract.ts        PlannerApi interface
-    schemas.ts         Zod schemas for requests/responses
-    errors.ts          ApiError discriminated union
-    adapter.ts         Wraps transport: timeout, abort, parse, normalise
-  mocks/
-    server.ts          Mock implementation of the transport
-    scenarios.ts       Scenario registry (one per state-matrix row)
-    fixtures/          Deterministic plan fixtures
-    store.ts           localStorage-backed mock-server state + idempotency log
-  dev/
-    ScenarioSelector.tsx   Dev-only; tree-shaken from prod
-  persistence/
-    formStorage.ts     Unsynced form state (separate key from mock-server state)
-tests/
-  unit/  component/  e2e/
+.
+├── index.html                  Vite entry HTML
+├── package.json / package-lock.json
+├── vite.config.ts              React + Tailwind plugins, `@` alias, dev port 5173 (strict)
+├── vitest.config.ts            Merges vite config; jsdom, globals, setup file
+├── tsconfig.json               Project references → tsconfig.app.json, tsconfig.node.json
+├── eslint.config.js            Flat config, typescript-eslint strictTypeChecked
+├── .prettierrc.json / .prettierignore
+├── .env.example                VITE_* convention (public values only)
+├── public/
+└── src/
+    ├── main.tsx                Root render, StrictMode, providers, global CSS
+    ├── vite-env.d.ts           Typed ImportMetaEnv
+    ├── app/
+    │   ├── App.tsx             Shell (placeholder) → PlannerWorkspace [P2–P5]
+    │   ├── App.test.tsx        Smoke test
+    │   └── providers/AppProviders.tsx   [QueryClient P4, ClockProvider P3]
+    ├── components/
+    │   ├── ui/                 [Button, Card, Field, Chip, Switch, Badge, Alert, Spinner, Dialog — P2/P8]
+    │   └── layout/             [Page shell, header, workspace grid — P2]
+    ├── features/
+    │   ├── planner/
+    │   │   ├── constants.ts    Assessment constants (subjects, minute bounds, limits, demo date, TZ, label)
+    │   │   ├── types/planner.ts   Subject, PlannerInput, StudySession, StudyPlan, SessionCompletion*
+    │   │   ├── components/     [ConfigPanel, PlanBoard, SessionCard, EmptyState, ErrorBanner — P2–P6]
+    │   │   ├── hooks/          [usePlannerForm, useGeneratePlan, useSetSessionCompletion — P3–P7]
+    │   │   ├── services/       [plan-validation, retry policy — P4–P7]
+    │   │   └── utils/          [form validation, date helpers — P3]
+    │   └── progress/
+    │       ├── components/     [ProgressSummary — P5]
+    │       ├── hooks/          [useProgress — P5]
+    │       └── utils/          [deriveProgress — P5]
+    ├── services/
+    │   ├── api/types.ts        PlannerApi contract, OperationId, ApiError, ApiResponse, RequestStatus
+    │   └── mock/types.ts       ScenarioId, ScenarioConfig (dev-only layer) [server, fixtures, selector — P4]
+    ├── lib/                    [clock + Asia/Kolkata formatting, storage helpers — P3/P7]
+    ├── hooks/                  [cross-feature hooks, if any]
+    ├── types/common.ts         Brand, IsoDate, IsoDateTime, DisplayTimeZone
+    ├── utils/                  [generic helpers, if any]
+    ├── styles/index.css        Tailwind import + reference colour tokens (@theme)
+    └── test/setup.ts           jest-dom matchers, RTL cleanup
 ```
 
-Files target 200–400 lines; none over 800.
+**Deviations from the suggested layout (with reasons):**
+
+| Suggested | Actual | Reason |
+|---|---|---|
+| `src/app/routes/` | Not created | The assessment asks for **one** workspace (R-FEAT-02); a router would be an unused dependency. Add only if a second view appears. |
+| Top-level `domain/` (earlier proposal) | `features/*/utils` + `features/*/services` + `lib/` | Feature-oriented grouping keeps planner logic next to its components; pure modules stay React-free. |
+| `mocks/` at `src/mocks` | `src/services/mock/` | Groups the fake backend with the API contract it implements; ESLint import restriction to be added in P4 so components cannot import it. |
+| `test/` at repo root | `src/test/` (setup) + co-located `*.test.ts(x)` | Tests sit beside the code they cover; E2E specs will live in `e2e/` at repo root (P9). |
 
 ## 4. Data models (`PROPOSED`)
 
 ```ts
+// Implemented as types in Prompt 1: src/features/planner/types/planner.ts, src/services/api/types.ts
 type Subject = 'Mathematics' | 'Science' | 'English' | 'History';
 
-interface PlanInput {
+interface PlannerInput {   // renamed from PlanInput in Prompt 1
   examDate: string;            // ISO date 'YYYY-MM-DD', > demo date
   dailyMinutes: number;        // 30..240, multiple of 15
   subjects: Subject[];         // length >= 1, unique
@@ -128,6 +146,8 @@ interface PlannerApi {
                        opts?: { signal?: AbortSignal }): Promise<{ session: StudySession; version: number }>;
 }
 ```
+
+**Prompt 1 change (`VERIFIED` as types only):** the implemented `PlannerApi` in `src/services/api/types.ts` returns `Promise<ApiResponse<T>>` — a `{ ok: true, data } | { ok: false, error: ApiError }` envelope — instead of throwing, so every caller must handle the failure branch explicitly (CLAUDE.md rule 9). It also adds an `aborted` error kind.
 
 The adapter is the **only** place that:
 
@@ -231,3 +251,34 @@ Fake timers + injected clock make every test deterministic. Details in [TEST_PLA
 | Rollback over persistent unsynced for completion | Simple, truthful totals | Learner must re-toggle after a failure |
 | Abort + sequence check for late responses | Belt-and-braces against SM-13 | Slightly more hook code |
 | No global state library | React Query + local state suffice | Must discipline cross-component state via context |
+
+## 14. Toolchain — `VERIFIED` (Prompt 1, 27 Nov 2026)
+
+Installed with npm 11.17.0 on Node 22.14.0. Exact resolved versions are in `package-lock.json`.
+
+| Purpose | Package | Version |
+|---|---|---|
+| UI runtime | react, react-dom | 19.3.1 |
+| Language | typescript | 6.0.3 (`~6.0.3`) |
+| Build / dev server | vite | 8.4.0 |
+| React plugin | @vitejs/plugin-react | 6.3.0 |
+| Styling | tailwindcss, @tailwindcss/vite | 4.3.5 |
+| Lint | eslint, @eslint/js | 10.15.0, 10.0.1 |
+| Lint (TS) | typescript-eslint | 8.74.0 |
+| Lint (React) | eslint-plugin-react-hooks, eslint-plugin-react-refresh | 7.1.1, 0.5.8 |
+| Lint globals | globals | 17.14.0 |
+| Format | prettier, eslint-config-prettier | 3.10.1, 10.1.9 |
+| Unit/component tests | vitest | 5.1.2 |
+| DOM for tests | jsdom | 29.1.1 |
+| Testing utilities | @testing-library/react, @testing-library/dom, @testing-library/jest-dom | 16.3.3, 10.4.2, 8.0.0 |
+| Types | @types/react, @types/react-dom, @types/node | 19.3.3, 19.3.0, 22.20.7 |
+
+**Not installed yet (added in the stage that first uses them):** @tanstack/react-query and zod (P4), @testing-library/user-event (P3), @vitest/coverage-v8, @playwright/test and axe tooling (P8–P9). See DECISIONS D-19..D-22.
+
+**TypeScript strictness:** `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noPropertyAccessFromIndexSignature`, `noUnusedLocals/Parameters`, `erasableSyntaxOnly`.
+
+**ESLint:** `typescript-eslint` `strictTypeChecked` + `stylisticTypeChecked`, React Hooks, React Refresh, Prettier compatibility; `no-explicit-any` and consistent type imports are errors; `dangerouslySetInnerHTML` is banned by rule (R-ARCH-05). Lint runs with `--max-warnings=0`.
+
+**Path alias:** `@/*` → `src/*` (tsconfig `paths` + Vite `resolve.alias`; Vitest inherits it).
+
+**Environment variables:** only `VITE_*` variables reach client code and are public. `.env.example` documents `VITE_DEMO_DATE`; `.env` and `.env.*` are git-ignored except the example. No secrets exist or are needed.

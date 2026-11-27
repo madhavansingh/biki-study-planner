@@ -1,0 +1,27 @@
+@import 'tailwindcss';
+
+/*
+ * Reference tokens from the assessment (PDF p.2), verified live on https://mybiki.in/ (27 Nov 2026).
+ * Full design system (derived tokens, typography scale, components) is Prompt 2 work.
+ * See docs/DESIGN_SYSTEM.md before adding or changing tokens.
+ */
+@theme {
+  --font-sans: 'Inter', Arial, system-ui, sans-serif;
+
+  --color-cream: #fffaf1;
+  --color-off-white: #fbf7ee;
+  --color-ink: #171a1e;
+  --color-muted: #5f6874;
+  --color-border: #dfe2dc;
+  --color-blue: #075aba;
+  --color-yellow: #ffbe29;
+  --color-coral: #ff7661;
+  --color-teal: #19c6ae;
+  --color-green: #127b63;
+}
+
+@layer base {
+  html {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+}
