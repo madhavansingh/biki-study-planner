@@ -1,6 +1,6 @@
 # Technical Architecture
 
-**Status:** Toolchain and folders `VERIFIED` (Prompt 1). UI component architecture `IMPLEMENTED` (Prompt 2, §3). Form state, validation and demo-date injection `IMPLEMENTED + TESTED` (Prompt 3, §15). Adapter, mock server, server state, concurrency and persistence (§5–§10) are still `PROPOSED` / `NOT IMPLEMENTED`. Requirement IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md).
+**Status:** Toolchain and folders `VERIFIED` (Prompt 1). UI components `IMPLEMENTED` (Prompt 2, §3). Form state and validation `IMPLEMENTED + TESTED` (Prompt 3, §15). **Typed mock API, runtime validation, generator, scenarios, idempotency, persistence and server state `IMPLEMENTED + TESTED` (Prompt 4, §16).** §4–§10 below are the original proposals: where they differ from §16, §16 is what was built. Completion UI (P5), retry/recovery UI (P6) and late-response/reconciliation/draft persistence (P7) are `NOT IMPLEMENTED`.
 
 ## 1. Architectural goals
 
@@ -71,9 +71,11 @@ src/
 │       ├── types/progress.ts      ProgressView union (noPlan / unavailable / empty / ready)             [P2]
 │       ├── components/            ProgressSummary, ProgressStat, ProgressBar                           [P2]
 │       └── hooks/, utils/         [deriveProgress — P5]
-├── services/api/types.ts          PlannerApi contract, OperationId, ApiError, ApiResponse, RequestStatus
-├── services/mock/types.ts         ScenarioId, ScenarioConfig [server, fixtures, selector — P4]
-├── dev/                           DEV ONLY: DevPreviewWorkspace, DevPreviewPanel, designPreview fixtures [P2]
+├── services/api/                  types (contract), transport, adapter, schemas (Zod), planIntegrity,
+│                                  errors (ApiRequestError/unwrap), ids                               [P4]
+├── services/mock/                 backend, server, generator, store, scenarios, scenarioStore,
+│                                  scenarioTransport, fixtures/{studyContent,scheduleFixtures}         [P4]
+├── dev/DevToolsPanel.tsx          DEV ONLY: mock-API scenario selector, server stats, reset          [P4]
 ├── hooks/useDemoDate.ts           Reads DemoDateContext                                               [P3]
 ├── lib/                           cn, format (IST formatting), calendarDate [P3], demoDateContext [P3]
 ├── types/common.ts                Brand, IsoDate, IsoDateTime, DisplayTimeZone
@@ -308,3 +310,100 @@ PlannerWorkspace ── usePlannerForm({ demoDate: useDemoDate(), onValidSubmit 
 | Prompt 4 hook-in | Replace `handleValidSubmit` in `PlannerWorkspace` with the `generatePlan` mutation; `lastSubmittedInput` and `ValidatedSubmissionNotice` are removed when real request states exist. |
 
 Tests: `lib/calendarDate.test.ts`, `features/planner/utils/{validation,formState,dailyMinutes}.test.ts`, `features/planner/hooks/usePlannerForm.test.ts`, `features/planner/components/{ConfigurationPanel,PlannerWorkspace}.test.tsx`.
+
+## 16. Typed mock API and server state — `IMPLEMENTED + TESTED` (Prompt 4, 27 Nov 2026)
+
+### 16.1 Layers
+
+```
+PlannerWorkspace ── useStudyPlan (React Query) ── usePlannerApi() ── PlannerApi (adapter.ts)
+                                                                          │  timeout 8 s, abort,
+                                                                          │  status → ApiError,
+                                                                          │  Zod parse, integrity
+                                                                     Transport (transport.ts)
+                                                                          │
+                     createMockTransport (delays, offline, duplicate delivery, id reuse) ── DEV scenario
+                                                                          │
+                     createMockServer (routes, idempotency, versions) ── generator ── fixtures
+                                                                          │
+                     loadServerState / saveServerState (localStorage `biki.mock.server.v1`)
+```
+
+* `src/app/plannerBackend.ts` assembles the single backend instance. `AppProviders` injects `plannerBackend.api` through `PlannerApiContext`, and tests inject their own backend (`src/test/renderWithProviders.tsx`).
+* ESLint `no-restricted-imports` stops `src/features`, `src/components` and `src/hooks` from importing `@/services/mock/*` or `@/dev/*`. Only `src/app` (composition) and `src/dev` (dev tools) may.
+
+### 16.2 API contract (`services/api/types.ts`, `adapter.ts`)
+
+| Operation | HTTP shape | Success | Typed failures |
+|---|---|---|---|
+| `generatePlan(input, operationId)` | `POST /plans {input, operationId}` | 201 `StudyPlan` (must echo `input`) | timeout, offline, aborted, unavailable (503), rateLimited (429 + Retry-After), conflict (409), invalidResponse, infeasiblePlan, unknown |
+| `getPlan(planId)` | `GET /plans/:id` | 200 `StudyPlan` | notFound (404) + the above |
+| `setSessionCompletion(sessionId, completed, expectedVersion, operationId)` | `PATCH /sessions/:id/completion` | 200 `{planId, session, planVersion}` | conflict `versionMismatch` (stale version) / `operationPayloadMismatch`, notFound, invalidResponse |
+
+All methods resolve to `ApiResponse<T>` (`ok`/`error`) and never throw. React Query hooks convert a failure into `ApiRequestError` and back with `toApiError` (`services/api/errors.ts`).
+
+### 16.3 Domain model changes
+
+`StudySession` gained `kind` (`study`/`catchUp`), `title`, `objective`, `endsAt` and a per-session `version` (`expectedVersion` is session-scoped, D-32). `StudyPlan` gained `studyDays` and `replanning.mode`. Every timestamp is ISO 8601 **with an explicit offset**: the generator emits `+05:30`, and timezone-free values are rejected.
+
+### 16.4 Runtime validation (`schemas.ts`, `planIntegrity.ts`)
+
+1. **Zod schema** (`studyPlanSchema`): ids, version ≥ 1, `examDate` real date, `generatedAt` offset timestamp, input (30–240 step 15, unique known subjects, boolean), sessions (subject enum, kind, non-empty title/objective, offset timestamps, positive integer duration, boolean `completed`, version ≥ 1), ≤ 7 `studyDays`, ≤ 12 sessions. Failure → `invalidResponse` with up to 5 issue paths.
+2. **Integrity rules** (`checkPlanIntegrity`): unique session ids; `endsAt > startsAt`; declared duration equals the timestamp span; study days unique, ascending and before the exam date; each session inside one listed study day and ending before exam-day midnight (IST); subjects ⊆ selected; no overlaps per day; per-day total ≤ `dailyMinutes`; schedule mode matches the switch; no catch-up sessions in a fixed plan. Plus `checkPlanMatchesRequest` for `generatePlan`. Failure → `infeasiblePlan` with coded issues.
+3. Nothing is filtered or repaired. One violation rejects the whole response, and the confirmed plan is kept.
+
+The same schema and rules validate plans restored from mock-server storage and plans fetched by `getPlan`.
+
+### 16.5 Generator (`services/mock/generator.ts`)
+
+Deterministic and not an optimiser (R-PLAN-07):
+
+* **Study days:** from the day after the demo date up to the day before the exam, capped at 7 (D-17).
+* **Sessions per day:** 12 sessions spread over the days. Each day gets at most 3, each at least 30 min, `min(3, ⌊minutes/30⌋)`, at least 1.
+* **Durations:** the daily minutes are split into 15-minute blocks that sum exactly to the capacity.
+* **Times:** start at 17:00 IST with a 15-minute break between sessions.
+* **Content:** subjects rotate in canonical order. Titles and objectives come from generic synthetic activities (`fixtures/studyContent.ts`).
+* **Switch:** `ADJUSTABLE_SCHEDULE` reserves the final study day for `catchUp` sessions when there are at least 2 days. `FIXED_SCHEDULE` fills every day with new material (`fixtures/scheduleFixtures.ts`). The note text differs too.
+* Ids are `plan_NNNN` and `<planId>-d<day>s<slot>`. `generatedAt` is the demo date at 09:00 IST plus the plan sequence in minutes. No OS clock is read.
+
+### 16.6 Scenarios (dev only)
+
+Selected in `DevToolsPanel` (outside `<main>`, `DEV ONLY` label) and stored under `biki.mock.scenario.v1`. Production builds force `normal` (`scenariosEnabled: import.meta.env.DEV`) and drop the panel. Scenarios affect `POST /plans` only (D-36).
+
+| Scenario | Mechanism | Client sees |
+|---|---|---|
+| `normal` (0.6 s) | real generation | plan |
+| `slow` (3.5 s) | delay | loading, then plan |
+| `emptyPlan` | stored valid plan with 0 sessions | empty-result status |
+| `timeout` | server never answers | `timeout` after 8 s |
+| `offline` | transport throws `NetworkError` | `offline` |
+| `unavailable503` | HTTP 503 | `unavailable` |
+| `rateLimited429` | HTTP 429, `Retry-After: 10` | `rateLimited` (10 s) |
+| `malformed200` | 200 with missing field, timezone-free time, string duration | `invalidResponse` |
+| `overCapacity` | 200, schema-valid, first day +60 min | `infeasiblePlan` |
+| `duplicateReplay` | transport delivers the request twice | one plan, `replays` +1 |
+| `operationConflict` | transport reuses the previous operation id | 409 `conflict` when the payload differs |
+
+Adjustable vs fixed scheduling is selected by the learner's switch, not by a scenario (a dev override would make the switch decorative).
+
+### 16.7 Idempotency
+
+* **Server:** keeps operation records keyed by `generate:<id>` / `completion:<id>`, each storing `payloadKey = stableStringify(payload)` and the exact response. The same id + payload replays the stored response (no new plan, `replayCount` +1). The same id + a different payload returns 409 `operationPayloadMismatch` and nothing executes. Failure scenarios (503/429/malformed/over-capacity) are not recorded, because nothing was processed.
+* **Client (`features/planner/services/operationIntent.ts`, D-34):** one operation id per logical operation, `op_<uuid>` from `crypto.randomUUID`. It is reused while the same payload is re-sent and the operation has not succeeded. A changed payload, or a new request after success, gets a new id.
+
+### 16.8 Persistence
+
+| Key | Owner | Content | Validation on load |
+|---|---|---|---|
+| `biki.mock.server.v1` | mock server | plans, operation records, plan sequence, replay count | Zod shape + integrity of every plan; anything invalid discards the whole store with a console warning |
+| `biki.mock.scenario.v1` | dev tools | selected scenario | must be a known id; ignored in production |
+| `biki.planner.confirmedPlanId.v1` | client | id of the last confirmed plan only | id pattern; the plan is re-fetched with `getPlan` and re-validated |
+
+The unsynced form draft is not persisted yet (Prompt 7). It is never treated as a plan.
+
+### 16.9 Server state on the client (`features/planner/hooks/useStudyPlan.ts`)
+
+* React Query defaults (`app/queryClient.ts`): no automatic retries, no window-focus or reconnect refetch, `staleTime: Infinity`.
+* `useQuery(['plan', id])` restores the confirmed plan. `useMutation` runs generation, and only a validated plan with ≥ 1 session is written to the cache and becomes confirmed.
+* An empty result or failure is shown as `activity` above the unchanged plan.
+* `PlannerWorkspace` maps state → `PlanAreaView { activity, plan }` (`toPlanDisplay` groups sessions by IST day) and `ProgressView` (`deriveProgress`).

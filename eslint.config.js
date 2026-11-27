@@ -38,6 +38,29 @@ export default defineConfig([
     },
   },
   {
+    // Layering (CLAUDE.md rule 7): learner UI and features never reach the mock backend or dev tools.
+    files: [
+      'src/features/**/*.{ts,tsx}',
+      'src/components/**/*.{ts,tsx}',
+      'src/hooks/**/*.{ts,tsx}',
+    ],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/services/mock/*', '@/dev/*'],
+              message:
+                'Use the PlannerApi adapter via hooks; the mock backend and dev tools are off-limits here.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },

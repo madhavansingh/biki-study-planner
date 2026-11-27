@@ -1,8 +1,10 @@
 import { Card } from '@/components/ui/Card';
+import { Badge } from '@/components/ui/Badge';
+import { cn } from '@/lib/cn';
 
-import type { PlanAreaView } from '../types/view';
+import type { PlanAreaView, PlanDisplay } from '../types/view';
+import { describePlanError } from '../utils/apiErrorCopy';
 import { DayGroup } from './DayGroup';
-import { DesignPreviewNotice } from './DesignPreviewNotice';
 import { PlanContextBar } from './PlanContextBar';
 import { PlanEmptyResultState } from './PlanEmptyResultState';
 import { PlanEmptyState } from './PlanEmptyState';
@@ -12,16 +14,20 @@ import { PlanLoadingState } from './PlanLoadingState';
 interface StudyPlanSectionProps {
   readonly view: PlanAreaView;
   readonly onStart?: (() => void) | undefined;
-  readonly onRetry?: (() => void) | undefined;
 }
 
-/** Plan area (R-FEAT-02). Renders exactly one presentation state from `view`. */
-export function StudyPlanSection({ view, onStart, onRetry }: StudyPlanSectionProps) {
+/**
+ * Plan area (R-FEAT-02): the current activity (loading, failure, empty result) above the last
+ * confirmed plan, which stays visible until a valid replacement arrives.
+ */
+export function StudyPlanSection({ view, onStart }: StudyPlanSectionProps) {
+  const { activity, plan } = view;
+  const isLoading = activity.kind === 'loading';
   return (
     <Card
       as="section"
       aria-labelledby="plan-title"
-      aria-busy={view.kind === 'loading'}
+      aria-busy={isLoading}
       className="p-5 sm:p-6 lg:p-7"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -35,39 +41,59 @@ export function StudyPlanSection({ view, onStart, onRetry }: StudyPlanSectionPro
       </div>
 
       <div className="mt-5 flex flex-col gap-6">
-        <PlanBody view={view} onStart={onStart} onRetry={onRetry} />
+        {activity.kind === 'loading' ? (
+          <PlanLoadingState label={activity.label} compact={plan !== null} />
+        ) : null}
+        {activity.kind === 'failed' ? (
+          <PlanErrorState
+            {...describePlanError(activity.error, activity.during)}
+            hasPreviousPlan={plan !== null}
+          />
+        ) : null}
+        {activity.kind === 'emptyResult' ? (
+          <>
+            <PlanContextBar input={activity.input} />
+            <PlanEmptyResultState note={activity.note} hasPreviousPlan={plan !== null} />
+          </>
+        ) : null}
+        {plan ? (
+          <ConfirmedPlan plan={plan} isPrevious={activity.kind !== 'idle'} dimmed={isLoading} />
+        ) : activity.kind === 'idle' ? (
+          <PlanEmptyState onStart={onStart} />
+        ) : null}
       </div>
     </Card>
   );
 }
 
-function PlanBody({ view, onStart, onRetry }: StudyPlanSectionProps) {
-  switch (view.kind) {
-    case 'noPlan':
-      return <PlanEmptyState onStart={onStart} />;
-    case 'loading':
-      return <PlanLoadingState />;
-    case 'error':
-      return <PlanErrorState title={view.title} message={view.message} onRetry={onRetry} />;
-    case 'emptyResult':
-      return (
-        <>
-          <PlanContextBar context={view.context} />
-          <PlanEmptyResultState />
-        </>
-      );
-    case 'plan':
-      return (
-        <>
-          {view.source === 'designPreview' ? <DesignPreviewNotice /> : null}
-          <PlanContextBar context={view.context} />
-          <p className="text-sm text-muted">{view.replanningNote}</p>
-          <div className="flex flex-col gap-7">
-            {view.days.map((day) => (
-              <DayGroup key={day.date} day={day} dailyCapacityMinutes={view.context.dailyMinutes} />
-            ))}
-          </div>
-        </>
-      );
-  }
+interface ConfirmedPlanProps {
+  readonly plan: PlanDisplay;
+  readonly isPrevious: boolean;
+  readonly dimmed: boolean;
+}
+
+function ConfirmedPlan({ plan, isPrevious, dimmed }: ConfirmedPlanProps) {
+  const adjustable = plan.replanning.mode === 'adjustable';
+  return (
+    <div className={cn('flex flex-col gap-5 transition-opacity', dimmed && 'opacity-60')}>
+      {isPrevious ? (
+        <p className="text-eyebrow text-muted uppercase">Previous confirmed plan</p>
+      ) : null}
+      <PlanContextBar input={plan.input} />
+      <div className="flex flex-col gap-2 rounded-xl border border-border bg-off-white p-4 sm:flex-row sm:items-start">
+        <Badge tone={adjustable ? 'info' : 'neutral'} className="self-start">
+          {adjustable ? 'Adjustable schedule' : 'Fixed schedule'}
+        </Badge>
+        <p className="text-sm text-ink">{plan.replanning.note}</p>
+      </div>
+      <p className="text-sm text-muted">
+        Marking sessions complete is connected in the next build stage (Prompt 5).
+      </p>
+      <div className="flex flex-col gap-7">
+        {plan.days.map((day) => (
+          <DayGroup key={day.date} day={day} dailyCapacityMinutes={plan.input.dailyMinutes} />
+        ))}
+      </div>
+    </div>
+  );
 }

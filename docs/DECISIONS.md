@@ -7,20 +7,20 @@ Statuses: `APPROVED` (fixed by the assessment or the owner), `PROPOSED` (needs v
 | D-01 | 2026-11-27 | Frontend-only scope | APPROVED (PDF p.1) |
 | D-02 | 2026-11-27 | Synthetic data only | APPROVED (PDF p.1–2) |
 | D-03 | 2026-11-27 | No paid external services | APPROVED (PDF p.1) |
-| D-04 | 2026-11-27 | Typed mock API behind an adapter | APPROVED (requirement); implementation PROPOSED |
+| D-04 | 2026-11-27 | Typed mock API behind an adapter | APPROVED (implemented Prompt 4: in-process transport, no MSW) |
 | D-05 | 2026-11-27 | Vite + React + TypeScript strict + Tailwind | APPROVED (verified Prompt 1) |
-| D-06 | 2026-11-27 | TanStack React Query for server state; Zod for runtime validation | PROPOSED (install in Prompt 4) |
+| D-06 | 2026-11-27 | TanStack React Query for server state; Zod for runtime validation | APPROVED (Prompt 4) |
 | D-07 | 2026-11-27 | Vitest + RTL + Playwright; npm lockfile | Vitest + RTL + npm APPROVED (Prompt 1); Playwright PROPOSED (Prompt 9) |
 | D-08 | 2026-11-27 | Separation of UI, domain logic and API | APPROVED (PDF p.5) |
 | D-09 | 2026-11-27 | Duration as number input with ±15 steppers | APPROVED (implemented Prompts 2–3) |
-| D-10 | 2026-11-27 | Replanning switch behaviour | PROPOSED (Prompt 4) |
-| D-11 | 2026-11-27 | Scenario selector visibility | PROPOSED (Prompt 4) |
+| D-10 | 2026-11-27 | Replanning switch behaviour | APPROVED (Prompt 4): catch-up day |
+| D-11 | 2026-11-27 | Scenario selector visibility | APPROVED (Prompt 4): DEV builds only |
 | D-12 | 2026-11-27 | Self-host Inter | APPROVED (Prompt 2) |
 | D-13 | 2026-11-27 | Primary action colour | APPROVED (Prompt 2): blue |
 | D-14 | 2026-11-27 | Canonical session state; derived summaries | APPROVED (PDF p.3) |
-| D-15 | 2026-11-27 | Empty successful plan handling | PROPOSED (Prompt 4) |
+| D-15 | 2026-11-27 | Empty successful plan handling | APPROVED (Prompt 4) |
 | D-16 | 2026-11-27 | Failure recovery and data integrity | APPROVED principle; mechanics PROPOSED (Prompt 6–7) |
-| D-17 | 2026-11-27 | Study-day window | PROPOSED (Prompt 3/4) |
+| D-17 | 2026-11-27 | Study-day window | APPROVED (Prompt 4) |
 | D-18 | 2026-11-27 | Manual Git workflow | APPROVED (owner) |
 | D-19 | 2026-11-27 | TypeScript 6.0.x, not 7.x | APPROVED (Prompt 1) |
 | D-20 | 2026-11-27 | ESLint (flat, type-checked) instead of the template's oxlint | APPROVED (Prompt 1) |
@@ -29,12 +29,18 @@ Statuses: `APPROVED` (fixed by the assessment or the owner), `PROPOSED` (needs v
 | D-23 | 2026-11-27 | No router; feature-oriented folders | APPROVED (Prompt 1) |
 | D-24 | 2026-11-27 | API methods return a result envelope, not exceptions | APPROVED as types (Prompt 1); behaviour PROPOSED (Prompt 4) |
 | D-25 | 2026-11-27 | lucide-react for icons | APPROVED (Prompt 2) |
-| D-26 | 2026-11-27 | Dev-only UI-state preview | APPROVED (Prompt 2); superseded by the scenario selector in Prompt 4 |
+| D-26 | 2026-11-27 | Dev-only UI-state preview | SUPERSEDED (Prompt 4) by the scenario selector |
 | D-27 | 2026-11-27 | Typographic wordmark instead of the official logo image | APPROVED (Prompt 2) |
 | D-28 | 2026-11-27 | Form state: useReducer + custom hook, no form library | APPROVED (Prompt 3) |
 | D-29 | 2026-11-27 | Calendar dates as `YYYY-MM-DD` strings; demo date via context | APPROVED (Prompt 3) |
 | D-30 | 2026-11-27 | Error visibility: after interaction, all after submit attempt | APPROVED (Prompt 3) |
 | D-31 | 2026-11-27 | Generate disabled until valid, with a written reason | APPROVED (Prompt 3) |
+| D-32 | 2026-11-27 | `expectedVersion` is per session; plan has its own version | APPROVED (Prompt 4) |
+| D-33 | 2026-11-27 | Two-stage response validation: Zod schema, then plan rules | APPROVED (Prompt 4) |
+| D-34 | 2026-11-27 | Operation-ID strategy: one id per logical operation | APPROVED (Prompt 4) |
+| D-35 | 2026-11-27 | Timeout 8 s; Retry-After fallback 30 s | APPROVED (Prompt 4) |
+| D-36 | 2026-11-27 | Scenarios affect generation only; no scenarios for SM-12c–e | APPROVED (Prompt 4) |
+| D-37 | 2026-11-27 | Client persists only the confirmed plan id | APPROVED (Prompt 4) |
 
 ---
 
@@ -47,14 +53,16 @@ PDF p.1, p.2: synthetic data and own assets. Fixtures use invented learner conte
 ### D-03 No paid external services — APPROVED
 PDF p.1. No analytics, hosted APIs, paid fonts or SaaS. All dependencies are open-source; licences disclosed in AI_USAGE/README (p.7).
 
-### D-04 Typed mock API — APPROVED / PROPOSED
+### D-04 Typed mock API — APPROVED
+**Implemented (Prompt 4):** `createPlannerApi` over an HTTP-shaped `Transport`; the mock transport and server run in-process with JSON round-trips, status codes and headers. MSW was not needed. *Original text:*
 Requirement (p.1, p.5): async mock via MSW or typed adapter, with `generatePlan`, `getPlan`, `setSessionCompletion`, deterministic delays, injectable failures, runtime validation, idempotent operation IDs.
 **Proposed implementation:** in-process typed transport + adapter (no MSW). *Why:* fewer moving parts, no service worker in tests or preview, still HTTP-shaped (status, `Retry-After`). *Revisit if* header/status modelling becomes awkward.
 
 ### D-05 Build stack — APPROVED
 Vite 8.4 + React 19.3 + TypeScript (strict plus extra flags) + Tailwind 4.3 via `@tailwindcss/vite`. Tailwind is required (p.1). *Verified 27 Nov 2026:* `npm run build`, `typecheck`, `lint`, `test` all exit 0; dev server served the shell on :5173 with tokens applied and no console errors.
 
-### D-06 React Query + Zod — PROPOSED
+### D-06 React Query + Zod — APPROVED
+Added `@tanstack/react-query` 5.108 and `zod` 4.6 (both MIT) in Prompt 4. *Original text:*
 React Query satisfies "React Query or equivalent" (p.5) and gives mutation state, cache and cancellation. Zod provides runtime validation + inferred types from one schema. Mutation auto-retry disabled; retry policy owned by `domain/retryPolicy.ts` so the bound is explicit and testable.
 
 ### D-07 Test tooling — Vitest/RTL/npm APPROVED; Playwright PROPOSED
@@ -66,13 +74,15 @@ PDF p.5. Layers: UI → hooks → domain (pure) → adapter → mock. Components
 ### D-09 Duration control — APPROVED
 A slider or select cannot produce an invalid value, but SM-03 needs a demonstrable invalid-duration state and p.3 requires explaining the correction. Use `<input type="number" min=30 max=240 step=15>` with −/+ buttons. *Alternative:* select + test-only invalid injection (rejected: hides a real validation path).
 
-### D-10 Replanning switch behaviour — PROPOSED (open question Q3)
+### D-10 Replanning switch behaviour — APPROVED (Prompt 4)
+**Implemented:** with the switch on and at least 2 study days, the final study day is reserved for `catchUp` sessions ("Catch-up slot"), so fewer new-material sessions are scheduled. Off, every day has new material. Both record `replanning {enabled, mode, note}`, and integrity rejects catch-up sessions in a fixed plan. *Original proposal below.*
 Must change "a visible mock response or scheduling outcome" (p.1) and show "visible explanation and an observable change in simulated behaviour" (p.4). Proposal: `adjustWhenBehind` is sent to `generatePlan`; fixtures return two variants:
 - **true** — plan reserves a catch-up slot on the last study day and, when a session is left incomplete past its day in the simulated timeline, the response note shows it moved forward.
 - **false** — no catch-up slot; incomplete past sessions remain in place, flagged "Missed".
 Both variants show `replanning.note` text in the plan header. Final behaviour chosen in Prompt 4 and tested by C-TOGGLE-01/02.
 
-### D-11 Scenario selector visibility — PROPOSED
+### D-11 Scenario selector visibility — APPROVED
+**Implemented:** `DevToolsPanel` renders only when `import.meta.env.DEV`; the backend forces `normal` in production. There is no `?devtools=1` flag; reviewers use `npm run dev`. *Original text:*
 Render only in development (`import.meta.env.DEV`). Open question: the reviewer may run `npm run build && npm run preview`; if so, a `?devtools=1` URL flag could enable it. Must be visually and structurally separate from learner UI (p.5).
 
 ### D-12 Self-host Inter — APPROVED
@@ -86,7 +96,8 @@ PDF p.2 names Blue `#075ABA` "Primary action/accent"; the live site's hero CTAs 
 ### D-14 Canonical session state — APPROVED
 PDF p.3: totals derived from the same canonical session state. `deriveProgress(sessions)` is the only source of summary numbers; summary distinguishes unavailable / empty / zero-completed.
 
-### D-15 Empty successful plan — PROPOSED
+### D-15 Empty successful plan — APPROVED
+**Implemented as proposed:** a valid zero-session plan is shown as a status (not success, not error) and is not adopted as the confirmed plan; any previous plan stays. *Original text:*
 p.4: explain the empty outcome; no false success or fabricated plan. Open: should a valid empty plan replace a previous non-empty confirmed plan? Proposal: **do not** replace — show the empty outcome as a result message and keep the prior confirmed plan visible, labelled as previous. Validate with owner.
 
 ### D-16 Failure recovery and data integrity — APPROVED principle
@@ -96,7 +107,8 @@ p.4: explain the empty outcome; no false success or fabricated plan. Open: shoul
 - One intent ↔ one `operationId`; server replays or returns 409.
 - Late responses are aborted and ignored by sequence check.
 
-### D-17 Study-day window — PROPOSED (open question Q1/Q2)
+### D-17 Study-day window — APPROVED
+**Implemented as proposed** in `selectStudyDays`. *Original text:*
 Proposal: study days start the day **after** the demo date (8 Dec 2026) and end the day **before** the exam date, capped at 7 days. Exam date has no upper bound in validation; the plan simply covers the next ≤7 days. Exam on 8 Dec would give zero study days → empty-plan outcome (SM-07). Confirm in Prompt 3.
 
 ### D-18 Manual Git workflow — APPROVED
@@ -140,3 +152,21 @@ Errors are always computed, but shown only for fields the learner has interacted
 
 ### D-31 Disabled Generate with a reason — APPROVED
 Per p.3, Generate is enabled only when every input is valid and nothing is submitting. Because a disabled button can't be clicked to discover problems, a sentence under it lists what is missing ("To generate your plan, choose a valid exam date and select at least one subject."), linked with `aria-describedby`. `submit()` still re-validates the current draft, so a direct handler call cannot bypass validation, and a synchronous in-flight ref blocks duplicate submits.
+
+### D-32 Session-scoped `expectedVersion` — APPROVED (resolves Q5)
+Each session has its own `version`, and `setSessionCompletion` compares `expectedVersion` with it, so toggling two different sessions never conflicts. The plan's `version` increments on any change and is returned as `planVersion`. A stale version returns 409 `versionMismatch` with the current session in the body. Re-setting the same value is a confirmed no-op (no version bump), so completion counts once.
+
+### D-33 Two-stage response validation — APPROVED
+Stage 1 is the Zod shape check (`invalidResponse`). Stage 2 is the plan rules that a shape cannot express (`infeasiblePlan`, coded issues). Keeping them apart gives precise error messages and lets the same rules check stored plans. The whole response is rejected on any issue; nothing is filtered or repaired.
+
+### D-34 Operation-ID strategy — APPROVED
+Ids are `op_<crypto.randomUUID()>`. An intent `{operationId, payloadKey, settled}` is reused while the learner re-sends the same payload and the operation has not succeeded, so retries after a failure or lost response replay rather than duplicate. A new payload, or a request after success, is a new operation. The form's in-flight guard prevents concurrent sends.
+
+### D-35 Timeouts — APPROVED (resolves Q6)
+The client times out after 8 s (`DEFAULT_TIMEOUT_MS`); the `slow` scenario is 3.5 s, well inside it. A 429 without a delta-seconds `Retry-After` falls back to 30 s (`FALLBACK_RETRY_AFTER_SECONDS`).
+
+### D-36 Scenario scope — APPROVED
+Scenarios apply to `POST /plans` only, so a fault scenario never blocks restoring a plan or (later) completion. Completion-failure scenarios belong to Prompts 5–6. Duplicate ids, overlaps and out-of-window plans (SM-12c–e) are covered by unit fixtures against the same validator rather than separate dev scenarios.
+
+### D-37 Client persists only the confirmed plan id — APPROVED
+The client stores `biki.planner.confirmedPlanId.v1`. The plan itself lives in mock-server storage and is re-fetched and re-validated on load, so a tampered or stale local copy can never be shown as confirmed.

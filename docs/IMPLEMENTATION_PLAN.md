@@ -1,6 +1,6 @@
 # Implementation Plan — 10-Prompt Roadmap
 
-**Prompts 1–3 are complete and verified; Prompts 4–10 have not started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
+**Prompts 1–4 are complete and verified; Prompts 5–10 have not started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
 
 Git is handled manually by the owner after each stage. The assistant never stages, commits or pushes.
 
@@ -10,7 +10,7 @@ Git is handled manually by the owner after each stage. The assistant never stage
 | 1 | Project architecture and application setup | R-FRAME-01, R-ARCH-01, R-TEST-01, R-SUB-02 | COMPLETED 27 Nov 2026 (verified) |
 | 2 | BIKI design research and interface implementation | R-VIS-*, R-RESP-02..05 | COMPLETED 27 Nov 2026 (verified) |
 | 3 | Core functionality and validation | R-CTRL-*, R-VAL-*, SM-01..04 | COMPLETED 27 Nov 2026 (verified) |
-| 4 | Typed mock API and plan generation | R-API-*, R-PLAN-*, R-SCOPE-*, SM-05..07 | NOT STARTED |
+| 4 | Typed mock API and plan generation | R-API-*, R-PLAN-*, R-SCOPE-*, SM-05..07 | COMPLETED 27 Nov 2026 (verified) |
 | 5 | Session management and progress | R-COMP-*, R-PROG-*, SM-08 | NOT STARTED |
 | 6 | Error handling and retry/recovery | SM-09..12, R-SM-02 | NOT STARTED |
 | 7 | Concurrency, response validation, persistence | SM-13..15, R-API-06..07 | NOT STARTED |
@@ -62,6 +62,8 @@ Git is handled manually by the owner after each stage. The assistant never stage
 - **Requirements:** R-API-01..05, R-SCOPE-01..06, R-PLAN-07, R-ARCH-02, R-ARCH-05.
 - **Acceptance:** components never import `mocks/`; selector absent from prod build; times shown in IST.
 - **Verification:** A-API-01/02, C-GEN-01..03; build + bundle grep for selector.
+
+- **Result (27 Nov 2026):** Built the typed adapter (timeout, abort, status mapping, Zod + integrity validation), the in-process mock backend (server with idempotent operation records and per-session versions, deterministic generator with adjustable/fixed fixtures, validated localStorage persistence) and 11 dev scenarios with a dev-only selector. Added React Query (`useStudyPlan`) and connected Generate → API → confirmed plan → plan/progress UI. `typecheck`, `lint`, `test` (22 files / 214 tests), `build` and `format:check` exited 0. Browser (dev, 1440/390): slow → loading → 12-session plan (Mathematics + English only, 2 h of 2 h per day, 3 catch-up slots); switch off → fixed, 0 catch-up; timeout/offline/503/429/malformed/over-capacity → alert with the previous plan identical; empty → status panel; duplicate delivery → plans +1, replays +1; reused id with changed payload → 409; reload restored the plan; no console errors; no overflow at 390. Production preview: no dev panel, and a stored 503 scenario was ignored (generation succeeded). Dependencies: `zod`, `@tanstack/react-query`.
 
 ## Prompt 5 — Session management and progress calculations
 

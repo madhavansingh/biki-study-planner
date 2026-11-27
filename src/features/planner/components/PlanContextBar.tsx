@@ -3,27 +3,27 @@ import type { ReactNode } from 'react';
 
 import { formatDuration, formatLongDate } from '@/lib/format';
 
-import type { PlanContext } from '../types/view';
+import type { PlannerInput } from '../types/planner';
 
 interface PlanContextBarProps {
-  readonly context: PlanContext;
+  readonly input: PlannerInput;
 }
 
-/** The selections a plan was built from (SM-06 "selected context"). */
-export function PlanContextBar({ context }: PlanContextBarProps) {
+/** The settings a plan was built from (SM-06 "selected context"). */
+export function PlanContextBar({ input }: PlanContextBarProps) {
   return (
     <dl className="flex flex-wrap gap-2">
       <ContextItem icon={<CalendarDays className="size-4" />} term="Exam">
-        {formatLongDate(context.examDate)}
+        {formatLongDate(input.examDate)}
       </ContextItem>
       <ContextItem icon={<Clock className="size-4" />} term="Daily time">
-        {formatDuration(context.dailyMinutes)}
+        {formatDuration(input.dailyMinutes)}
       </ContextItem>
       <ContextItem icon={<BookOpen className="size-4" />} term="Subjects">
-        {context.subjects.join(', ')}
+        {input.subjects.join(', ')}
       </ContextItem>
       <ContextItem icon={<RefreshCcw className="size-4" />} term="Adjust when behind">
-        {context.adjustWhenBehind ? 'On' : 'Off'}
+        {input.adjustWhenBehind ? 'On' : 'Off'}
       </ContextItem>
     </dl>
   );

@@ -25,7 +25,10 @@ export function SessionCompletionControl({
   return (
     <label
       htmlFor={id}
-      className={cn('relative inline-flex', disabled ? 'cursor-not-allowed' : 'cursor-pointer')}
+      className={cn(
+        'relative inline-flex',
+        disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+      )}
     >
       <input
         id={id}

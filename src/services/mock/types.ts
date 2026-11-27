@@ -1,12 +1,17 @@
 /**
- * Dev-only mock scenario configuration (assessment p.1, p.5; docs/STATE_MATRIX.md).
- * Type-only module. Scenario fixtures and the selector arrive in Prompt 4.
- * UI components must never import from `services/mock` (CLAUDE.md rule 7).
+ * Mock backend types (assessment p.1, p.5). UI components must never import from
+ * `services/mock` (CLAUDE.md rule 7; enforced by ESLint `no-restricted-imports`).
  */
+import type { StudyPlan } from '@/features/planner/types/planner';
+import type { HttpMethod, HttpResponse } from '@/services/api/transport';
 
-/** One scenario per reproducible state-matrix condition. */
+/**
+ * Generation scenarios selectable in the dev-only scenario selector. They affect `POST /plans`
+ * only, so restoring a plan (`GET`) and completion updates behave normally (DECISIONS D-36).
+ * Adjustable vs fixed schedules are not scenarios: the learner's switch selects them.
+ */
 export type ScenarioId =
-  | 'happy'
+  | 'normal'
   | 'slow'
   | 'emptyPlan'
   | 'timeout'
@@ -15,24 +20,36 @@ export type ScenarioId =
   | 'rateLimited429'
   | 'malformed200'
   | 'overCapacity'
-  | 'duplicateIds'
-  | 'overlap'
-  | 'outOfWindow'
-  | 'completionFails'
-  | 'versionConflict'
-  | 'lostResponse'
-  | 'lateResponse';
-
-/** How often an injected failure fires before the operation succeeds. */
-export type FailureMode = 'always' | 'once';
+  | 'duplicateReplay'
+  | 'operationConflict';
 
 export interface ScenarioConfig {
   readonly id: ScenarioId;
   /** Short label shown in the developer scenario selector. */
   readonly label: string;
+  /** What the reviewer should expect to see. */
+  readonly description: string;
   /** State-matrix rows this scenario reproduces, e.g. ['SM-10c']. */
   readonly stateMatrixRows: readonly string[];
-  /** Deterministic response delay in milliseconds (R-API-04). */
-  readonly delayMs: number;
-  readonly failureMode: FailureMode;
+  /** Deterministic response delay in ms; `null` = never answers (client timeout fires). */
+  readonly delayMs: number | null;
+}
+
+/** Stored result of an idempotent operation, replayed for the same id + payload (R-API-06). */
+export interface OperationRecord {
+  readonly method: HttpMethod;
+  readonly path: string;
+  /** `stableStringify` of the request payload. */
+  readonly payloadKey: string;
+  readonly response: HttpResponse;
+}
+
+/** Everything the mock backend persists. Separate from the learner's unsynced form state. */
+export interface MockServerState {
+  readonly schemaVersion: 1;
+  readonly nextPlanSeq: number;
+  readonly plans: Readonly<Record<string, StudyPlan>>;
+  readonly operations: Readonly<Record<string, OperationRecord>>;
+  /** How many requests were answered from an operation record (dev tools evidence). */
+  readonly replayCount: number;
 }

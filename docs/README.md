@@ -2,7 +2,7 @@
 
 Engineering documentation for the AIRMAN AI Frontend Engineering Assessment. The original brief, [`AIRMAN_AI_Frontend_Assessment.pdf`](../AIRMAN_AI_Frontend_Assessment.pdf) (7 pages), is the source of truth. Where it conflicts with these docs, the PDF wins.
 
-**Current phase:** Prompt 3 complete (27 Nov 2026): BIKI-styled workspace UI plus a working, validated configuration form. Plan generation (mock API) starts in Prompt 4.
+**Current phase:** Prompt 4 complete (27 Nov 2026): validated form → typed mock API → validated, persisted study plan. Session completion UI starts in Prompt 5.
 
 | Document | Purpose |
 |---|---|

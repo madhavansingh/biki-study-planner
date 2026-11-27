@@ -109,14 +109,7 @@ function ReadySummary({ view }: { readonly view: Extract<ProgressView, { status:
 
   return (
     <>
-      <SummaryHeader
-        aside={
-          <div className="flex items-center gap-2">
-            {view.isPreview ? <Badge tone="warning">Preview data</Badge> : null}
-            {status}
-          </div>
-        }
-      />
+      <SummaryHeader aside={<div className="flex items-center gap-2">{status}</div>} />
       <div className="mt-4 flex items-center gap-4">
         <p className="text-3xl font-extrabold tracking-tight text-ink tabular-nums">
           {percent}%<span className="sr-only"> of planned minutes completed</span>

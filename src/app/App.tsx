@@ -1,14 +1,14 @@
 import { AppHeader } from '@/components/layout/AppHeader';
-import { DevPreviewWorkspace } from '@/dev/DevPreviewWorkspace';
+import { DevToolsPanel } from '@/dev/DevToolsPanel';
 import { PlannerWorkspace } from '@/features/planner/components/PlannerWorkspace';
 
 import { DEMO_LEARNER } from './demoLearner';
-import { FIRST_VISIT_PLAN_VIEW, FIRST_VISIT_PROGRESS_VIEW } from './initialViews';
+import { plannerBackend } from './plannerBackend';
 import { WorkspaceMain } from './WorkspaceMain';
 
 /**
- * Application shell. In development the workspace is wrapped by a clearly labelled UI-state
- * preview tool; production builds render the learner workspace only (the dev branch is removed).
+ * Application shell. Development builds add the mock-API scenario selector below the learner
+ * workspace; production builds drop that branch (and its module) entirely.
  */
 export function App() {
   return (
@@ -20,16 +20,10 @@ export function App() {
         Skip to study planner
       </a>
       <AppHeader learner={DEMO_LEARNER} />
-      {import.meta.env.DEV ? (
-        <DevPreviewWorkspace />
-      ) : (
-        <WorkspaceMain>
-          <PlannerWorkspace
-            planView={FIRST_VISIT_PLAN_VIEW}
-            progressView={FIRST_VISIT_PROGRESS_VIEW}
-          />
-        </WorkspaceMain>
-      )}
+      <WorkspaceMain>
+        <PlannerWorkspace />
+      </WorkspaceMain>
+      {import.meta.env.DEV ? <DevToolsPanel backend={plannerBackend} /> : null}
     </>
   );
 }

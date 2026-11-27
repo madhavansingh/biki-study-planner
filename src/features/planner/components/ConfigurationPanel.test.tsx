@@ -60,7 +60,7 @@ describe('ConfigurationPanel', () => {
   it('shows a submitting state on the button', () => {
     renderPanel({ isSubmitting: true, canGenerate: false });
     expect(screen.getByRole('button', { name: /generate plan/i })).toHaveAccessibleDescription(
-      'Checking your settings…',
+      'Generating your plan…',
     );
   });
 

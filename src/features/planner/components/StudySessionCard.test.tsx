@@ -1,22 +1,25 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import type { IsoDateTime } from '@/types/common';
+import { session as makeSession } from '@/test/fixtures/plans';
+import { toIsoDateTime } from '@/lib/brands';
 
-import type { SessionId, StudySession } from '../types/planner';
 import { StudySessionCard } from './StudySessionCard';
 
-const session: StudySession = {
-  id: 's1' as SessionId,
+const session = makeSession({
+  id: 's1',
   subject: 'Science',
-  startsAt: '2026-12-08T11:30:00.000Z' as IsoDateTime,
-  durationMinutes: 45,
-  completed: false,
-};
+  title: 'Key concepts recap',
+  objective: 'Summarise the main ideas of one topic in your own words.',
+  startsAt: toIsoDateTime('2026-12-08T11:30:00.000Z'),
+  endsAt: toIsoDateTime('2026-12-08T12:15:00.000Z'),
+});
 
 describe('StudySessionCard', () => {
-  it('shows subject, IST time range and duration', () => {
+  it('shows title, subject, objective, IST time range and duration', () => {
     render(<StudySessionCard session={session} dayLabel="Tue 8 Dec" syncStatus="synced" />);
+    expect(screen.getByText('Key concepts recap')).toBeInTheDocument();
     expect(screen.getByText('Science')).toBeInTheDocument();
+    expect(screen.getByText(/Summarise the main ideas/)).toBeInTheDocument();
     expect(screen.getByText('5:00 pm – 5:45 pm')).toBeInTheDocument();
     expect(screen.getByText('45 min')).toBeInTheDocument();
   });
@@ -34,7 +37,9 @@ describe('StudySessionCard', () => {
       />,
     );
     expect(screen.getByText('Completed')).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /science, tue 8 dec, 5:00 pm/i })).toBeChecked();
+    expect(
+      screen.getByRole('checkbox', { name: /key concepts recap, science, tue 8 dec, 5:00 pm/i }),
+    ).toBeChecked();
   });
 
   it('disables the control when no handler is connected', () => {
@@ -54,6 +59,17 @@ describe('StudySessionCard', () => {
     );
     fireEvent.click(screen.getByRole('checkbox'));
     expect(onCompletedChange).toHaveBeenCalledWith(true);
+  });
+
+  it('marks catch-up sessions with text', () => {
+    render(
+      <StudySessionCard
+        session={{ ...session, kind: 'catchUp' }}
+        dayLabel="Tue 8 Dec"
+        syncStatus="synced"
+      />,
+    );
+    expect(screen.getByText('Catch-up slot')).toBeInTheDocument();
   });
 
   it('labels saving and unsynced states', () => {

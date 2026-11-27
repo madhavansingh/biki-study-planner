@@ -58,7 +58,7 @@ export function ConfigurationPanel({
   onSubmit,
   statusMessage,
 }: ConfigurationPanelProps) {
-  const reason = isSubmitting ? 'Checking your settings…' : generateBlocker;
+  const reason = isSubmitting ? 'Generating your plan…' : generateBlocker;
 
   return (
     <Card as="section" aria-labelledby="configuration-title" className="p-5 sm:p-6">

@@ -9,7 +9,6 @@ const ready = {
   remainingMinutes: 120,
   completedSessions: 0,
   totalSessions: 3,
-  isPreview: false,
 } as const;
 
 describe('ProgressSummary', () => {
@@ -45,10 +44,5 @@ describe('ProgressSummary', () => {
     );
     expect(screen.getByText('All sessions done')).toBeInTheDocument();
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
-  });
-
-  it('labels illustrative numbers as preview data', () => {
-    render(<ProgressSummary view={{ ...ready, isPreview: true }} />);
-    expect(screen.getByText('Preview data')).toBeInTheDocument();
   });
 });

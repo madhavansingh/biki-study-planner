@@ -1,6 +1,6 @@
 /**
  * API adapter contract types (assessment p.5; docs/TECHNICAL_ARCHITECTURE.md §5).
- * Type-only module. The adapter and mock server arrive in Prompt 4.
+ * Implemented by `createPlannerApi` (adapter.ts) over a transport (the mock backend).
  */
 import type { Brand } from '@/types/common';
 import type {
@@ -23,7 +23,11 @@ export type PlanIssueCode =
   | 'invalidDuration'
   | 'tooManyStudyDays'
   | 'tooManySessions'
-  | 'outOfWindow';
+  | 'outOfWindow'
+  | 'durationMismatch'
+  | 'unselectedSubject'
+  | 'inputMismatch'
+  | 'scheduleMismatch';
 
 export interface PlanIssue {
   readonly code: PlanIssueCode;
@@ -36,6 +40,7 @@ export type ApiError =
   | { readonly kind: 'timeout' }
   | { readonly kind: 'offline' }
   | { readonly kind: 'aborted' }
+  | { readonly kind: 'notFound'; readonly status: 404 }
   | { readonly kind: 'unavailable'; readonly status: 503 }
   | { readonly kind: 'rateLimited'; readonly status: 429; readonly retryAfterSeconds: number }
   | {

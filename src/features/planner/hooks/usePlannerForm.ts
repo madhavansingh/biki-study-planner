@@ -73,7 +73,7 @@ export function usePlannerForm({
     setIsSubmitting(true);
     try {
       await onValidSubmit(result.value);
-      dispatch({ type: 'submitSucceeded', input: result.value });
+      dispatch({ type: 'submitSucceeded' });
       return { status: 'submitted', input: result.value };
     } finally {
       inFlight.current = false;

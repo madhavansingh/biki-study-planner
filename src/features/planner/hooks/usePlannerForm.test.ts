@@ -61,7 +61,7 @@ describe('usePlannerForm', () => {
       subjects: ['Mathematics', 'History'],
       adjustWhenBehind: false,
     });
-    expect(result.current.state.lastSubmittedInput?.dailyMinutes).toBe(90);
+    expect(result.current.state.submitAttempted).toBe(false);
   });
 
   it('ignores a second submit while the first is still running', async () => {

@@ -1,5 +1,3 @@
-import { toIsoDate } from '@/lib/calendarDate';
-
 import {
   INITIAL_PLANNER_FORM_STATE,
   describeGenerateBlockers,
@@ -57,23 +55,6 @@ describe('plannerFormReducer', () => {
       true,
     );
     expect(apply({ type: 'touch', field: 'dailyMinutes' }).touched.dailyMinutes).toBe(true);
-  });
-
-  it('clears the last submitted input as soon as the draft changes', () => {
-    const submitted = apply({
-      type: 'submitSucceeded',
-      input: {
-        examDate: toIsoDate('2026-12-14'),
-        dailyMinutes: 120,
-        subjects: ['Science'],
-        adjustWhenBehind: true,
-      },
-    });
-    expect(submitted.lastSubmittedInput).not.toBeNull();
-    expect(
-      plannerFormReducer(submitted, { type: 'setAdjustWhenBehind', value: false })
-        .lastSubmittedInput,
-    ).toBeNull();
   });
 });
 

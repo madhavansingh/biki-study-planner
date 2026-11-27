@@ -2,7 +2,7 @@
  * Canonical configuration form state (single source of truth for the four learner inputs).
  * Pure reducer: every update returns a new object, so it is predictable and easy to test.
  */
-import type { PlannerInput, Subject } from '../types/planner';
+import type { Subject } from '../types/planner';
 import type { ConfigurationDraft, ConfigurationErrors, ConfigurationField } from '../types/view';
 
 export interface PlannerFormState {
@@ -12,8 +12,6 @@ export interface PlannerFormState {
   readonly touched: Readonly<Record<ConfigurationField, boolean>>;
   /** After a submit attempt every field's error is shown. */
   readonly submitAttempted: boolean;
-  /** The validated input from the last successful submit; cleared by any later edit. */
-  readonly lastSubmittedInput: PlannerInput | null;
 }
 
 export type PlannerFormAction =
@@ -24,7 +22,8 @@ export type PlannerFormAction =
   | { readonly type: 'setAdjustWhenBehind'; readonly value: boolean }
   | { readonly type: 'touch'; readonly field: ConfigurationField }
   | { readonly type: 'submitAttempted' }
-  | { readonly type: 'submitSucceeded'; readonly input: PlannerInput };
+  /** The validated input was handed to the submit handler. */
+  | { readonly type: 'submitSucceeded' };
 
 export const INITIAL_DRAFT: ConfigurationDraft = {
   examDate: '',
@@ -38,7 +37,6 @@ export const INITIAL_PLANNER_FORM_STATE: PlannerFormState = {
   draft: INITIAL_DRAFT,
   touched: { examDate: false, dailyMinutes: false, subjects: false, adjustWhenBehind: false },
   submitAttempted: false,
-  lastSubmittedInput: null,
 };
 
 function withDraft(
@@ -50,7 +48,6 @@ function withDraft(
     ...state,
     draft: { ...state.draft, ...patch },
     touched: touchedField ? { ...state.touched, [touchedField]: true } : state.touched,
-    lastSubmittedInput: null,
   };
 }
 
@@ -83,7 +80,7 @@ export function plannerFormReducer(
     case 'submitAttempted':
       return { ...state, submitAttempted: true };
     case 'submitSucceeded':
-      return { ...state, submitAttempted: false, lastSubmittedInput: action.input };
+      return { ...state, submitAttempted: false };
   }
 }
 

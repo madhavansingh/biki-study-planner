@@ -1,20 +1,13 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { fireEvent, screen, within } from '@testing-library/react';
+import type userEvent from '@testing-library/user-event';
 
-import { DemoDateProvider } from '@/app/providers/DemoDateProvider';
-import { toIsoDate } from '@/lib/calendarDate';
+import { renderWithProviders } from '@/test/renderWithProviders';
 
 import { REPLANNING_DESCRIPTION } from '../constants';
 import { PlannerWorkspace } from './PlannerWorkspace';
 
 function renderWorkspace(demoDate = '2026-12-07') {
-  const user = userEvent.setup();
-  render(
-    <DemoDateProvider date={toIsoDate(demoDate)}>
-      <PlannerWorkspace planView={{ kind: 'noPlan' }} progressView={{ status: 'noPlan' }} />
-    </DemoDateProvider>,
-  );
-  return { user };
+  return renderWithProviders(<PlannerWorkspace />, { demoDate });
 }
 
 const examDate = () => screen.getByLabelText('Exam date');
@@ -130,18 +123,6 @@ describe('PlannerWorkspace configuration form', () => {
 
     await user.keyboard('{Enter}');
     expect(toggle).toHaveAttribute('aria-checked', 'true');
-  });
-
-  it('after a valid submit shows a development-stage notice, not a fabricated plan', async () => {
-    const { user } = renderWorkspace();
-    await fillValidForm(user);
-    await user.click(generate());
-
-    expect(screen.getByText(/settings validated/i)).toBeInTheDocument();
-    expect(screen.getByText('No study plan yet')).toBeInTheDocument();
-
-    await user.click(subject('History'));
-    expect(screen.queryByText(/settings validated/i)).not.toBeInTheDocument();
   });
 
   it('follows an injected demo date', () => {

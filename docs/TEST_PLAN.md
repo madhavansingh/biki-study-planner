@@ -1,6 +1,6 @@
 # Test Plan
 
-**Status:** plan only. **No test has been written or executed.** Every "Result" is `NOT RUN` until a real run is recorded with the command and date.
+**Status:** the planned IDs below remain the target list. Executed results are recorded in [§8 Results log](#8-results-log); a planned case counts as done only when it appears there.
 
 Requirements: R-TEST-01..08 (PDF p.5), plus evidence for every state-matrix row (p.6). Tooling is `PROPOSED` (DECISIONS D-07).
 
@@ -158,3 +158,36 @@ Overall coverage target: **≥ 80%** (project standard). Determinism: fake timer
 ## 7. Recording results
 
 When a check is run, replace `NOT RUN` with `PASS`/`FAIL`, the date, and the command. Copy failing output into `REPORT.md` known gaps if not fixed. Never mark a result from expectation alone.
+
+## 8. Results log
+
+### Run 2026-11-27, after Prompt 4: `npm test` → 22 files, **214 passed, 0 failed**
+
+Also run, all exit 0: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run format:check`.
+
+| File | Tests | Covers (planned IDs) |
+|---|---|---|
+| `src/features/planner/utils/validation.test.ts` | 36 | U-FORM-01..11 (validation) |
+| `src/lib/calendarDate.test.ts` | 18 | calendar dates, demo-date resolution |
+| `src/features/planner/components/PlannerWorkspace.test.tsx` | 11 | C-FORM-02/03, C-TOGGLE (keyboard), invalid form input |
+| `src/features/planner/components/PlannerWorkspace.generation.test.tsx` | 11 | C-GEN-01/02/03/04, C-TOGGLE-01/02, C-PERSIST (plan restore), invalid response payload, recovery-preserves-plan |
+| `src/services/mock/backend.test.ts` | 24 | A-API-01..07, M-SRV-01..04, every generation scenario, persistence + corruption |
+| `src/services/api/adapter.test.ts` | 17 | A-API-01..08, Retry-After parsing |
+| `src/services/mock/generator.test.ts` | 15 | generation rules for all 15 durations × switch, determinism, replanning fixtures |
+| `src/services/api/planIntegrity.test.ts` | 12 | U-PLAN-01..08 |
+| `src/lib/brands.test.ts` | 9 | offset-required ISO timestamps |
+| `src/features/planner/utils/formState.test.ts` | 9 | reducer immutability, error visibility, blockers |
+| `src/features/planner/components/ConfigurationPanel.test.tsx` | 7 | control labels, Generate gate, steppers |
+| `src/features/planner/hooks/usePlannerForm.test.ts` | 6 | submit gate, duplicate submit, bypass guard |
+| `src/features/planner/components/StudySessionCard.test.tsx` | 6 | session display, completion text, catch-up badge |
+| `src/lib/format.test.ts` | 6 | IST formatting |
+| `src/lib/istTime.test.ts` | 5 | IST timestamps |
+| `src/features/progress/components/ProgressSummary.test.tsx` | 5 | PS-01..04 presentation |
+| `src/lib/stableStringify.test.ts` | 4 | idempotency payload keys |
+| `src/features/planner/utils/dailyMinutes.test.ts` | 4 | stepper snapping |
+| `src/features/planner/services/operationIntent.test.ts` | 3 | operation-id reuse rules |
+| `src/app/App.test.tsx` | 3 | shell landmarks, first visit, dev tools outside `main` |
+| `src/features/progress/utils/deriveProgress.test.ts` | 2 | U-PROG-01/05/06 |
+| `src/features/planner/utils/planView.test.ts` | 1 | grouping by IST day |
+
+**Still NOT RUN / not written:** completion totals and rollback (C-COMP-*, Prompt 5); late response, unmount cleanup, retry bound, 429 countdown (C-GEN-05..10, U-RETRY-*, Prompts 6–7); draft persistence (Prompt 7); E2E (Prompt 9); axe (Prompt 8–9). Coverage has not been measured yet (Prompt 9).

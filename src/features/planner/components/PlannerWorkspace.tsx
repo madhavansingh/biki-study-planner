@@ -1,39 +1,29 @@
-import { useCallback } from 'react';
-
 import { WorkspaceLayout } from '@/components/layout/WorkspaceLayout';
 import { ProgressSummary } from '@/features/progress/components/ProgressSummary';
 import type { ProgressView } from '@/features/progress/types/progress';
+import { deriveProgress } from '@/features/progress/utils/deriveProgress';
 import { useDemoDate } from '@/hooks/useDemoDate';
 import { addDays } from '@/lib/calendarDate';
 import { formatLongDate } from '@/lib/format';
 
 import { CONFIGURATION_FIELD_IDS } from '../fieldIds';
 import { usePlannerForm } from '../hooks/usePlannerForm';
-import type { PlanAreaView } from '../types/view';
+import { useStudyPlan } from '../hooks/useStudyPlan';
+import type { PlanActivity } from '../types/view';
 import { describeGenerateBlockers } from '../utils/formState';
+import { toPlanDisplay } from '../utils/planView';
 import { ConfigurationPanel } from './ConfigurationPanel';
 import { StudyPlanSection } from './StudyPlanSection';
-import { ValidatedSubmissionNotice } from './ValidatedSubmissionNotice';
 import { WorkspaceIntro } from './WorkspaceIntro';
 
-interface PlannerWorkspaceProps {
-  readonly planView: PlanAreaView;
-  readonly progressView: ProgressView;
-}
-
 /**
- * The single planner workspace. Owns the configuration form; generation (Prompt 4) and
- * completion (Prompt 5) are connected in later prompts.
+ * The single planner workspace: configuration form → validated `PlannerInput` → `generatePlan`
+ * through the API adapter → last confirmed plan. Completion updates arrive in Prompt 5.
  */
-export function PlannerWorkspace({ planView, progressView }: PlannerWorkspaceProps) {
+export function PlannerWorkspace() {
   const demoDate = useDemoDate();
-  const earliestExamDate = addDays(demoDate, 1);
-
-  // Prompt 3 boundary: receives only validated PlannerInput. Prompt 4 replaces this with the
-  // generatePlan mutation. No plan is created and nothing is sent anywhere.
-  const handleValidSubmit = useCallback(() => undefined, []);
-
-  const form = usePlannerForm({ demoDate, onValidSubmit: handleValidSubmit });
+  const studyPlan = useStudyPlan();
+  const form = usePlannerForm({ demoDate, onValidSubmit: studyPlan.generate });
 
   const focusFirstField = () => {
     document.getElementById(CONFIGURATION_FIELD_IDS.examDate)?.focus();
@@ -48,7 +38,7 @@ export function PlannerWorkspace({ planView, progressView }: PlannerWorkspacePro
           visibleErrors={form.visibleErrors}
           allErrors={form.errors}
           examDateHint={`Must be after today, ${formatLongDate(demoDate)}.`}
-          examDateMin={earliestExamDate}
+          examDateMin={addDays(demoDate, 1)}
           onExamDateChange={form.setExamDate}
           onDailyMinutesChange={form.setDailyMinutes}
           onSubjectToggle={form.toggleSubject}
@@ -60,11 +50,32 @@ export function PlannerWorkspace({ planView, progressView }: PlannerWorkspacePro
           onSubmit={() => {
             void form.submit();
           }}
-          statusMessage={form.state.lastSubmittedInput ? <ValidatedSubmissionNotice /> : null}
         />
       }
-      summary={<ProgressSummary view={progressView} />}
-      plan={<StudyPlanSection view={planView} onStart={focusFirstField} />}
+      summary={
+        <ProgressSummary
+          view={toProgressView(studyPlan.plan?.sessions ?? null, studyPlan.activity)}
+        />
+      }
+      plan={
+        <StudyPlanSection
+          view={{
+            activity: studyPlan.activity,
+            plan: studyPlan.plan ? toPlanDisplay(studyPlan.plan) : null,
+          }}
+          onStart={focusFirstField}
+        />
+      }
     />
   );
+}
+
+function toProgressView(
+  sessions: Parameters<typeof deriveProgress>[0] | null,
+  activity: PlanActivity,
+): ProgressView {
+  if (sessions) return deriveProgress(sessions);
+  if (activity.kind === 'emptyResult') return { status: 'empty' };
+  if (activity.kind === 'failed' && activity.during === 'restore') return { status: 'unavailable' };
+  return { status: 'noPlan' };
 }

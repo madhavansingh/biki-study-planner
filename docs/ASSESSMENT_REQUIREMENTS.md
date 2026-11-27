@@ -12,7 +12,7 @@ Source of truth: [`AIRMAN_AI_Frontend_Assessment.pdf`](../AIRMAN_AI_Frontend_Ass
 | `NOT IMPLEMENTED` | No code exists yet |
 | `VERIFIED` | Implemented and evidenced (command output, test, screenshot) |
 
-Implementation progress is tracked in [STATE_MATRIX.md](STATE_MATRIX.md) and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). As of Prompt 3 (27 Nov 2026), R-CTRL-01..07, R-VAL-01..07 and the validity half of R-COMP-01 are implemented and tested; R-CTRL-08 (observable switch outcome) waits for the mock API in Prompt 4. Everything else is `NOT IMPLEMENTED`.
+Implementation progress is tracked in [STATE_MATRIX.md](STATE_MATRIX.md) and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). As of Prompt 4 (27 Nov 2026): R-CTRL-01..08, R-VAL-01..07, R-SCOPE-01..06, R-API-01..07, R-PLAN-01..08, R-ARCH-02/05 and the validity half of R-COMP-01 are implemented and tested. Completion (R-COMP-02..05) is API-only until Prompt 5; recovery UI, concurrency and draft persistence follow in Prompts 6–7.
 
 ---
 
@@ -241,12 +241,12 @@ These are not answered by the PDF. Proposed resolutions are logged in [DECISIONS
 
 | # | Question | Relevant IDs |
 |---|---|---|
-| Q1 | Which days are "study days"? Does the window start on the demo date (7 Dec) or the day after, and does the exam day itself count? | R-SCOPE-01, R-VAL-02 |
-| Q2 | Is there a maximum exam date? The PDF only sets a lower bound. With a 7-day cap, a far-future exam still yields ≤7 study days. | R-VAL-02, R-SCOPE-01 |
-| Q3 | What exact observable change should the replanning switch produce? PDF: "a visible mock response or scheduling outcome". | R-CTRL-08, SM-04 |
+| Q1 | Which days are "study days"? Does the window start on the demo date (7 Dec) or the day after, and does the exam day itself count? **Resolved (D-17).** | R-SCOPE-01, R-VAL-02 |
+| Q2 | Is there a maximum exam date? The PDF only sets a lower bound. With a 7-day cap, a far-future exam still yields ≤7 study days. **Resolved (D-17): no upper bound; at most 7 days are planned.** | R-VAL-02, R-SCOPE-01 |
+| Q3 | What exact observable change should the replanning switch produce? PDF: "a visible mock response or scheduling outcome". **Resolved (D-10): catch-up day.** | R-CTRL-08, SM-04 |
 | Q4 | Which input control for duration? A slider/select cannot express an invalid duration, yet invalid duration must be a demonstrable state (SM-03). **Resolved (D-09):** number input + ±15 steppers + presets. | R-CTRL-02, R-VAL-05 |
-| Q5 | What is `expectedVersion` scoped to — the plan or the individual session? | R-API-03 |
-| Q6 | What timeout threshold separates "slow response" (SM-05) from "timeout" (SM-10)? | SM-05, SM-10 |
+| Q5 | What is `expectedVersion` scoped to — the plan or the individual session? **Resolved (D-32): per session.** | R-API-03 |
+| Q6 | What timeout threshold separates "slow response" (SM-05) from "timeout" (SM-10)? **Resolved (D-35): 8 s timeout; slow = 3.5 s.** | SM-05, SM-10 |
 | Q7 | Where should the submitted `STATE_MATRIX.md`, `AI_USAGE.md` and `REPORT.md` live — repo root or `docs/`? | R-SUB-03…05 |
 | Q8 | "Role-specific design material" for FE: the three annotated comparisons (R-DES-01) are assumed to satisfy this. | R-SUB-01 |
 | Q9 | Does "Retry" refer only to generation, or also to failed completion saves? Proposed: both, each bounded. | R-CTRL-06, SM-09, SM-10 |

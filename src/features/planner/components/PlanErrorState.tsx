@@ -7,12 +7,13 @@ import { StatePanel } from '@/components/ui/StatePanel';
 interface PlanErrorStateProps {
   readonly title: string;
   readonly message: string;
-  /** Omitted → Retry is shown disabled (not connected yet). Bounded retry arrives in Prompt 6. */
+  readonly hasPreviousPlan: boolean;
+  /** Bounded retry arrives in Prompt 6; until then the learner re-sends with Generate plan. */
   readonly onRetry?: (() => void) | undefined;
 }
 
-/** Failure presentation (SM-10/12): explains what happened and keeps the learner's input. */
-export function PlanErrorState({ title, message, onRetry }: PlanErrorStateProps) {
+/** Failure presentation (SM-10/12): explains what happened and what was kept. */
+export function PlanErrorState({ title, message, hasPreviousPlan, onRetry }: PlanErrorStateProps) {
   return (
     <StatePanel
       role="alert"
@@ -24,18 +25,24 @@ export function PlanErrorState({ title, message, onRetry }: PlanErrorStateProps)
         </IconTile>
       }
       actions={
-        <Button
-          variant="secondary"
-          onClick={onRetry}
-          disabled={!onRetry}
-          icon={<RefreshCw aria-hidden="true" className="size-4" />}
-        >
-          Retry
-        </Button>
+        onRetry ? (
+          <Button
+            variant="secondary"
+            onClick={onRetry}
+            icon={<RefreshCw aria-hidden="true" className="size-4" />}
+          >
+            Retry
+          </Button>
+        ) : null
       }
     >
       <p>{message}</p>
-      <p className="mt-1 text-sm">Your settings and any previous plan are kept.</p>
+      <p className="mt-1 text-sm">
+        {hasPreviousPlan
+          ? 'Your settings and your previous plan are unchanged.'
+          : 'Your settings are unchanged.'}{' '}
+        {onRetry ? null : 'Press Generate plan to try again.'}
+      </p>
     </StatePanel>
   );
 }
