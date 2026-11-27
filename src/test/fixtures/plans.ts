@@ -57,3 +57,15 @@ export const VALID_PLAN: StudyPlan = {
 export function wire(value: unknown): unknown {
   return JSON.parse(JSON.stringify(value)) as unknown;
 }
+
+/** Element at `index`, failing the test clearly instead of using a non-null assertion. */
+export function nth<T>(items: readonly T[], index: number): T {
+  const item = items[index];
+  if (item === undefined) throw new Error(`Expected an item at index ${String(index)}`);
+  return item;
+}
+
+export function parentOf(element: HTMLElement): HTMLElement {
+  if (!element.parentElement) throw new Error('Expected a parent element');
+  return element.parentElement;
+}

@@ -12,7 +12,7 @@ import {
 
 import { scenarioConfig } from './scenarios';
 import type { MockServer } from './server';
-import type { ScenarioId } from './types';
+import type { ScenarioId, ScenarioTarget } from './types';
 
 interface MockTransportOptions {
   readonly server: MockServer;
@@ -22,6 +22,14 @@ interface MockTransportOptions {
 }
 
 const isGenerate = (request: HttpRequest) => request.method === 'POST' && request.path === '/plans';
+const isCompletion = (request: HttpRequest) =>
+  request.method === 'PATCH' && /^\/sessions\/[^/]+\/completion$/.test(request.path);
+
+function targetOf(request: HttpRequest): ScenarioTarget | null {
+  if (isGenerate(request)) return 'generate';
+  if (isCompletion(request)) return 'completion';
+  return null;
+}
 
 function wait(ms: number | null, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -49,7 +57,9 @@ export function createMockTransport({
 
   return {
     async send(request, signal): Promise<HttpResponse> {
-      const scenario: ScenarioId = isGenerate(request) ? getScenario() : 'normal';
+      const selected = getScenario();
+      const scenario: ScenarioId =
+        scenarioConfig(selected).target === targetOf(request) ? selected : 'normal';
       await wait(delayFor ? delayFor(scenario) : scenarioConfig(scenario).delayMs, signal);
       if (scenario === 'offline') throw new NetworkError('No network connection (simulated).');
 

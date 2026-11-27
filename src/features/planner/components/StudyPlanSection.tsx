@@ -2,6 +2,7 @@ import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/cn';
 
+import type { SessionId } from '../types/planner';
 import type { PlanAreaView, PlanDisplay } from '../types/view';
 import { describePlanError } from '../utils/apiErrorCopy';
 import { DayGroup } from './DayGroup';
@@ -14,13 +15,21 @@ import { PlanLoadingState } from './PlanLoadingState';
 interface StudyPlanSectionProps {
   readonly view: PlanAreaView;
   readonly onStart?: (() => void) | undefined;
+  readonly onSessionCompletedChange?: (sessionId: SessionId, completed: boolean) => void;
+  /** Latest completion result, announced politely to assistive technology. */
+  readonly announcement?: string;
 }
 
 /**
  * Plan area (R-FEAT-02): the current activity (loading, failure, empty result) above the last
  * confirmed plan, which stays visible until a valid replacement arrives.
  */
-export function StudyPlanSection({ view, onStart }: StudyPlanSectionProps) {
+export function StudyPlanSection({
+  view,
+  onStart,
+  onSessionCompletedChange,
+  announcement = '',
+}: StudyPlanSectionProps) {
   const { activity, plan } = view;
   const isLoading = activity.kind === 'loading';
   return (
@@ -39,6 +48,9 @@ export function StudyPlanSection({ view, onStart }: StudyPlanSectionProps) {
         </div>
         <p className="text-sm text-muted">Times in IST (Asia/Kolkata)</p>
       </div>
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
 
       <div className="mt-5 flex flex-col gap-6">
         {activity.kind === 'loading' ? (
@@ -57,7 +69,12 @@ export function StudyPlanSection({ view, onStart }: StudyPlanSectionProps) {
           </>
         ) : null}
         {plan ? (
-          <ConfirmedPlan plan={plan} isPrevious={activity.kind !== 'idle'} dimmed={isLoading} />
+          <ConfirmedPlan
+            plan={plan}
+            isPrevious={activity.kind !== 'idle'}
+            dimmed={isLoading}
+            onSessionCompletedChange={isLoading ? undefined : onSessionCompletedChange}
+          />
         ) : activity.kind === 'idle' ? (
           <PlanEmptyState onStart={onStart} />
         ) : null}
@@ -70,9 +87,11 @@ interface ConfirmedPlanProps {
   readonly plan: PlanDisplay;
   readonly isPrevious: boolean;
   readonly dimmed: boolean;
+  readonly onSessionCompletedChange?:
+    ((sessionId: SessionId, completed: boolean) => void) | undefined;
 }
 
-function ConfirmedPlan({ plan, isPrevious, dimmed }: ConfirmedPlanProps) {
+function ConfirmedPlan({ plan, isPrevious, dimmed, onSessionCompletedChange }: ConfirmedPlanProps) {
   const adjustable = plan.replanning.mode === 'adjustable';
   return (
     <div className={cn('flex flex-col gap-5 transition-opacity', dimmed && 'opacity-60')}>
@@ -87,11 +106,16 @@ function ConfirmedPlan({ plan, isPrevious, dimmed }: ConfirmedPlanProps) {
         <p className="text-sm text-ink">{plan.replanning.note}</p>
       </div>
       <p className="text-sm text-muted">
-        Marking sessions complete is connected in the next build stage (Prompt 5).
+        Mark each session complete when you finish it. Changes count only after they are saved.
       </p>
       <div className="flex flex-col gap-7">
         {plan.days.map((day) => (
-          <DayGroup key={day.date} day={day} dailyCapacityMinutes={plan.input.dailyMinutes} />
+          <DayGroup
+            key={day.date}
+            day={day}
+            dailyCapacityMinutes={plan.input.dailyMinutes}
+            onSessionCompletedChange={onSessionCompletedChange}
+          />
         ))}
       </div>
     </div>

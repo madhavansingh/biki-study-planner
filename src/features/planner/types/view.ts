@@ -13,9 +13,18 @@ import type {
   Subject,
 } from './planner';
 
+/** Client-side status of one session's completion request (never part of confirmed state). */
+export type CompletionRequestState =
+  | { readonly status: 'idle' }
+  | { readonly status: 'saving'; readonly requested: boolean }
+  | { readonly status: 'saved'; readonly completed: boolean }
+  | { readonly status: 'failed'; readonly requested: boolean; readonly message: string };
+
 export interface SessionView {
+  /** The confirmed session exactly as the API last returned it. */
   readonly session: StudySession;
   readonly syncStatus: SessionSyncStatus;
+  readonly request: CompletionRequestState;
 }
 
 export interface DayPlanView {
@@ -35,7 +44,7 @@ export interface PlanDisplay {
 /** What is happening in the plan area right now, independent of the confirmed plan. */
 export type PlanActivity =
   | { readonly kind: 'idle' }
-  | { readonly kind: 'loading'; readonly label: string }
+  | { readonly kind: 'loading'; readonly label: string; readonly phase: 'generate' | 'restore' }
   | { readonly kind: 'failed'; readonly error: ApiError; readonly during: 'generate' | 'restore' }
   | { readonly kind: 'emptyResult'; readonly input: PlannerInput; readonly note: string };
 

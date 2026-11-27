@@ -5,7 +5,7 @@ Derived from the mandatory state matrix on **PDF p.4** (rows SM-01…SM-15) plus
 - Every row needs a reproducible scenario fixture (p.5) and **demonstrable evidence; a successful screenshot alone is insufficient** (p.6).
 - The submitted `STATE_MATRIX.md` (p.7) must be concise with: state/condition, expected UI, recovery action, test or screenshot evidence, **actual result**. This working draft carries extra planning columns; the submission version is produced in Prompt 10.
 - Scenario names are `PROPOSED` (see [TECHNICAL_ARCHITECTURE.md §6](TECHNICAL_ARCHITECTURE.md)). Test IDs reference [TEST_PLAN.md](TEST_PLAN.md).
-- **Status (Prompt 4, 27 Nov 2026):** each row's last column states what is `IMPLEMENTED + TESTED`, `PARTIAL` (with the owning prompt for the rest) or `NOT IMPLEMENTED`. Dev scenarios are listed in [TECHNICAL_ARCHITECTURE.md §16](TECHNICAL_ARCHITECTURE.md). The "Actual result" column for submission is completed in Prompt 10.
+- **Status (Prompt 5, 27 Nov 2026):** each row's last column states what is `IMPLEMENTED + TESTED`, `PARTIAL` (with the owning prompt for the rest) or `NOT IMPLEMENTED`. Dev scenarios are listed in [TECHNICAL_ARCHITECTURE.md §16](TECHNICAL_ARCHITECTURE.md). The "Actual result" column for submission is completed in Prompt 10.
 
 ## A. Input and configuration
 
@@ -35,11 +35,11 @@ Observable difference for SM-04 resolved by DECISIONS D-10: the adjustable plan 
 
 | ID | State | Initial condition | Expected UI | Expected system behaviour | Recovery action | Verification evidence | Status |
 |---|---|---|---|---|---|---|---|
-| SM-08a | Session completed = true | Confirmed plan, session S1 incomplete | Checkbox checked, "Completed" text + icon; Completed minutes +S1.duration once; sessions done +1 | `setSessionCompletion(S1, true, v, op)`; totals derived from canonical sessions | Uncheck to reverse | U-PROG-02, C-COMP-01 | NOT IMPLEMENTED |
-| SM-08b | Session completed = false | S1 completed | Unchecked; totals reduce by S1 once | Same call with `false`; repeated `false` is a no-op | Re-check | U-PROG-03, C-COMP-02 | NOT IMPLEMENTED |
-| SM-08c | Rapid double toggle | Click twice quickly | Final state equals last intent; totals never double-count | Per-session serialisation or last-intent-wins with version check | — | C-COMP-03 | NOT IMPLEMENTED |
-| SM-09 | Completion save fails | Scenario `completionFails` | Card reverts to prior confirmed state with inline "Couldn't save. Your progress wasn't changed." + Retry; summary unchanged (never counts failed save) | Optimistic overlay discarded; confirmed state untouched | Retry save (bounded) | C-COMP-04 (rollback), E2E-FAIL optional | NOT IMPLEMENTED |
-| SM-09b | Version conflict on completion | Scenario `versionConflict` (409) | "This plan changed elsewhere; refreshed." | `getPlan` refetch, reconcile, no double count | Re-apply if still intended | A-API-07 | NOT IMPLEMENTED |
+| SM-08a | Session completed = true | Confirmed plan, session incomplete | "Mark complete" → button "Saving…" (disabled, `aria-busy`), status still "Not done yet"; after confirmation: "Completed" badge, mint card, "Saved", polite announcement; progress adds the session's minutes once | `setSessionCompletion(id, true, session.version, op)`; cache updated only from the confirmed response (`applyCompletion`); progress from `deriveProgress` | "Mark incomplete" to reverse | `PlannerWorkspace.completion.test.tsx`, `applyCompletion.test.ts`, `deriveProgress.test.ts`; browser: 0→45 min, 0→1 of 6 | IMPLEMENTED + TESTED (Prompt 5) |
+| SM-08b | Session completed = false | Session completed | "Mark incomplete" → confirmed "Not done yet"; totals return exactly to their previous values | Same call with `false` and the latest session version (2) | Mark complete again | completion test "reverses exactly the previous contribution" (expectedVersion 1 then 2); browser: 45→0 min | IMPLEMENTED + TESTED (Prompt 5) |
+| SM-08c | Rapid double click / independent sessions | Two clicks in one tick; two different sessions | One request per pending session; other sessions stay operable; totals count each session once | Per-session in-flight guard (ref) + disabled button; per-session request state | — | completion tests "ignores repeated clicks…" (guard verified by removing it → test fails), "pending on one session does not block another" | IMPLEMENTED + TESTED (Prompt 5) |
+| SM-09 | Completion save fails | Scenario `completionFails` (PATCH → 503) | Inline `role=alert` on the card: "Not saved: … The last confirmed status is shown. Try again." Status and totals unchanged; button enabled again | Confirmed-state-first: the cache is untouched on failure; the operation id is reused on retry of the same change | Click again (retries same operation id) | completion tests (failed complete, failed reversal, retry succeeds); browser: both failures kept 45 min / 1 of 6 | IMPLEMENTED + TESTED (Prompt 5); bounded retry UX is Prompt 6 |
+| SM-09b | Version conflict on completion | Session changed elsewhere (stale `expectedVersion`) | Card alert "…changed elsewhere. We reloaded its latest status…"; card shows the server's status | 409 `versionMismatch` → plan query invalidated and refetched; intent discarded | Act on the reloaded status | completion test "a stale version is rejected…" | IMPLEMENTED + TESTED (Prompt 5) |
 
 ## D. Transport failures
 
@@ -77,10 +77,10 @@ Observable difference for SM-04 resolved by DECISIONS D-10: the adjustable plan 
 
 | ID | Condition | Expected summary | Status |
 |---|---|---|---|
-| PS-01 | Unavailable (no plan / load failed) | "No plan yet", or "Unavailable" when a saved plan cannot be loaded; no numeric zeros | IMPLEMENTED + TESTED (Prompt 4) |
-| PS-02 | Zero sessions (empty result, no previous plan) | "0 sessions" badge with zeros and an explanation | IMPLEMENTED + TESTED (Prompt 4) |
-| PS-03 | Sessions exist, zero completed | "Not started", 0%, planned = remaining (from `deriveProgress`) | IMPLEMENTED + TESTED (Prompt 4) |
-| PS-04 | Partial / all completed | Derived values; remaining = planned − completed ≥ 0 | NOT IMPLEMENTED |
+| PS-01 | No plan / unavailable / loading | "No plan yet" + next action; "Unavailable" when a saved plan cannot be loaded; "Loading" while restoring. No numeric zeros in any of them | IMPLEMENTED + TESTED (Prompts 4–5) |
+| PS-02 | Zero sessions (empty result, no previous plan) | "0 sessions" badge + "generated but contains no study sessions"; no figures | IMPLEMENTED + TESTED (Prompt 5) |
+| PS-03 | Sessions exist, zero completed | "Not started", 0%, completed 0, remaining = planned, "No sessions completed yet." | IMPLEMENTED + TESTED (Prompt 5) |
+| PS-04 | Partial / all completed | "In progress" with derived figures; all done → "All sessions done", remaining 0, "N of N", 100%, "Every planned session is complete." | IMPLEMENTED + TESTED (Prompt 5) |
 
 ## Retry bound (p.5 "documented bound") — `PROPOSED`
 

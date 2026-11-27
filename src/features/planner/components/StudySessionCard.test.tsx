@@ -14,6 +14,8 @@ const session = makeSession({
   endsAt: toIsoDateTime('2026-12-08T12:15:00.000Z'),
 });
 
+const NAME = /key concepts recap, science, tue 8 dec, 5:00 pm/i;
+
 describe('StudySessionCard', () => {
   it('shows title, subject, objective, IST time range and duration', () => {
     render(<StudySessionCard session={session} dayLabel="Tue 8 Dec" syncStatus="synced" />);
@@ -24,32 +26,9 @@ describe('StudySessionCard', () => {
     expect(screen.getByText('45 min')).toBeInTheDocument();
   });
 
-  it('communicates completion with text, not colour alone', () => {
-    const { rerender } = render(
-      <StudySessionCard session={session} dayLabel="Tue 8 Dec" syncStatus="synced" />,
-    );
-    expect(screen.getByText('Mark complete')).toBeInTheDocument();
-    rerender(
-      <StudySessionCard
-        session={{ ...session, completed: true }}
-        dayLabel="Tue 8 Dec"
-        syncStatus="synced"
-      />,
-    );
-    expect(screen.getByText('Completed')).toBeInTheDocument();
-    expect(
-      screen.getByRole('checkbox', { name: /key concepts recap, science, tue 8 dec, 5:00 pm/i }),
-    ).toBeChecked();
-  });
-
-  it('disables the control when no handler is connected', () => {
-    render(<StudySessionCard session={session} dayLabel="Tue 8 Dec" syncStatus="synced" />);
-    expect(screen.getByRole('checkbox')).toBeDisabled();
-  });
-
-  it('reports the requested completion state when a handler is connected', () => {
+  it('shows confirmed status in text and offers the opposite action', () => {
     const onCompletedChange = vi.fn();
-    render(
+    const { rerender } = render(
       <StudySessionCard
         session={session}
         dayLabel="Tue 8 Dec"
@@ -57,8 +36,60 @@ describe('StudySessionCard', () => {
         onCompletedChange={onCompletedChange}
       />,
     );
-    fireEvent.click(screen.getByRole('checkbox'));
-    expect(onCompletedChange).toHaveBeenCalledWith(true);
+    expect(screen.getByText('Not done yet')).toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^Mark complete: ${NAME.source}`, 'i') }),
+    );
+    expect(onCompletedChange).toHaveBeenLastCalledWith(true);
+
+    rerender(
+      <StudySessionCard
+        session={{ ...session, completed: true, version: 2 }}
+        dayLabel="Tue 8 Dec"
+        syncStatus="synced"
+        onCompletedChange={onCompletedChange}
+      />,
+    );
+    expect(screen.getByText('Completed')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Mark incomplete:/ }));
+    expect(onCompletedChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('while saving: disabled, busy, and the confirmed status is unchanged', () => {
+    render(
+      <StudySessionCard
+        session={session}
+        dayLabel="Tue 8 Dec"
+        syncStatus="saving"
+        request={{ status: 'saving', requested: true }}
+        onCompletedChange={vi.fn()}
+      />,
+    );
+    const button = screen.getByRole('button', { name: /^Mark complete:/ });
+    expect(button).toBeDisabled();
+    expect(button).toHaveTextContent('Saving…');
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText('Not done yet')).toBeInTheDocument();
+  });
+
+  it('after a failure: shows why, keeps confirmed status, allows another attempt', () => {
+    render(
+      <StudySessionCard
+        session={session}
+        dayLabel="Tue 8 Dec"
+        syncStatus="synced"
+        request={{ status: 'failed', requested: true, message: 'Not saved: unavailable.' }}
+        onCompletedChange={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Not saved: unavailable.');
+    expect(screen.getByText('Not done yet')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Mark complete:/ })).toBeEnabled();
+  });
+
+  it('is disabled when no handler is connected', () => {
+    render(<StudySessionCard session={session} dayLabel="Tue 8 Dec" syncStatus="synced" />);
+    expect(screen.getByRole('button', { name: /^Mark complete:/ })).toBeDisabled();
   });
 
   it('marks catch-up sessions with text', () => {
@@ -70,14 +101,5 @@ describe('StudySessionCard', () => {
       />,
     );
     expect(screen.getByText('Catch-up slot')).toBeInTheDocument();
-  });
-
-  it('labels saving and unsynced states', () => {
-    const { rerender } = render(
-      <StudySessionCard session={session} dayLabel="Tue 8 Dec" syncStatus="saving" />,
-    );
-    expect(screen.getByText('Saving…')).toBeInTheDocument();
-    rerender(<StudySessionCard session={session} dayLabel="Tue 8 Dec" syncStatus="unsynced" />);
-    expect(screen.getByText('Not saved')).toBeInTheDocument();
   });
 });

@@ -6,8 +6,8 @@ import type { StudyPlan } from '@/features/planner/types/planner';
 import type { HttpMethod, HttpResponse } from '@/services/api/transport';
 
 /**
- * Generation scenarios selectable in the dev-only scenario selector. They affect `POST /plans`
- * only, so restoring a plan (`GET`) and completion updates behave normally (DECISIONS D-36).
+ * Scenarios selectable in the dev-only scenario selector. Each targets one request type
+ * (generation or completion); every other request behaves normally (DECISIONS D-36).
  * Adjustable vs fixed schedules are not scenarios: the learner's switch selects them.
  */
 export type ScenarioId =
@@ -21,7 +21,11 @@ export type ScenarioId =
   | 'malformed200'
   | 'overCapacity'
   | 'duplicateReplay'
-  | 'operationConflict';
+  | 'operationConflict'
+  | 'completionFails';
+
+/** Which request a scenario applies to; every other request behaves normally. */
+export type ScenarioTarget = 'generate' | 'completion';
 
 export interface ScenarioConfig {
   readonly id: ScenarioId;
@@ -33,6 +37,7 @@ export interface ScenarioConfig {
   readonly stateMatrixRows: readonly string[];
   /** Deterministic response delay in ms; `null` = never answers (client timeout fires). */
   readonly delayMs: number | null;
+  readonly target: ScenarioTarget;
 }
 
 /** Stored result of an idempotent operation, replayed for the same id + payload (R-API-06). */

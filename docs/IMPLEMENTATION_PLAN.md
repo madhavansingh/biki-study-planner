@@ -1,6 +1,6 @@
 # Implementation Plan — 10-Prompt Roadmap
 
-**Prompts 1–4 are complete and verified; Prompts 5–10 have not started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
+**Prompts 1–5 are complete and verified; Prompts 6–10 have not started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
 
 Git is handled manually by the owner after each stage. The assistant never stages, commits or pushes.
 
@@ -11,7 +11,7 @@ Git is handled manually by the owner after each stage. The assistant never stage
 | 2 | BIKI design research and interface implementation | R-VIS-*, R-RESP-02..05 | COMPLETED 27 Nov 2026 (verified) |
 | 3 | Core functionality and validation | R-CTRL-*, R-VAL-*, SM-01..04 | COMPLETED 27 Nov 2026 (verified) |
 | 4 | Typed mock API and plan generation | R-API-*, R-PLAN-*, R-SCOPE-*, SM-05..07 | COMPLETED 27 Nov 2026 (verified) |
-| 5 | Session management and progress | R-COMP-*, R-PROG-*, SM-08 | NOT STARTED |
+| 5 | Session management and progress | R-COMP-*, R-PROG-*, SM-08 | COMPLETED 27 Nov 2026 (verified) |
 | 6 | Error handling and retry/recovery | SM-09..12, R-SM-02 | NOT STARTED |
 | 7 | Concurrency, response validation, persistence | SM-13..15, R-API-06..07 | NOT STARTED |
 | 8 | Responsive design and accessibility | R-RESP-01, R-A11Y-* | NOT STARTED |
@@ -74,6 +74,8 @@ Git is handled manually by the owner after each stage. The assistant never stage
 - **Requirements:** R-COMP-02..03, R-PROG-01..04, R-ARCH-04.
 - **Acceptance:** no stored counters; true/false contribute exactly once; zero vs unavailable distinguishable.
 - **Verification:** U-PROG-*, C-COMP-01..03, C-COMP-05.
+
+- **Result (27 Nov 2026):** Added `useSessionCompletion` (confirmed-state-first: the cache updates only from the authoritative response; per-session in-flight guard; session-scoped `expectedVersion`; operation-id intents; 409 → refetch), `applyCompletion`, progress with `percentComplete` and `loading` state, action-named completion buttons with Saving/Saved/failure feedback and live announcements, and a `completionFails` dev scenario. `typecheck`, `lint`, `build` and `format:check` exit 0; `npm test` 24 files / **237 passed** (run three times in a row). Browser (dev, 1440/390): complete → "Saving…" with no optimistic change → Completed, 0→45 min, 1 of 6; reverse → back to 0; under `completionFails`, both a completion and a reversal showed "Not saved…" with totals unchanged (45 min / 1 of 6); Enter on a focused button completed a session; an empty result kept the previous plan's progress; 44px buttons and no overflow at 390; no console errors. Fixed a test-only leak: a generation still in flight after a test ended wrote the confirmed id into the next test's storage (late-response handling is Prompt 7).
 
 ## Prompt 6 — Error handling and retry/recovery
 

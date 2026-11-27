@@ -58,7 +58,16 @@ function SummaryBody({ view }: ProgressSummaryProps) {
         <>
           <SummaryHeader aside={<Badge>No plan yet</Badge>} />
           <SummaryMessage icon={<Info className="size-5" />}>
-            Your planned, completed and remaining minutes will appear here once you have a plan.
+            Generate a study plan to start tracking your planned, completed and remaining minutes.
+          </SummaryMessage>
+        </>
+      );
+    case 'loading':
+      return (
+        <>
+          <SummaryHeader aside={<Badge>Loading</Badge>} />
+          <SummaryMessage icon={<Info className="size-5" />}>
+            Loading your saved plan. Progress appears once it is confirmed.
           </SummaryMessage>
         </>
       );
@@ -75,14 +84,8 @@ function SummaryBody({ view }: ProgressSummaryProps) {
       return (
         <>
           <SummaryHeader aside={<Badge>0 sessions</Badge>} />
-          <dl className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
-            <ProgressStat label="Planned" value="0" unit="min" />
-            <ProgressStat label="Completed" value="0" unit="min" />
-            <ProgressStat label="Remaining" value="0" unit="min" />
-            <ProgressStat label="Sessions done" value="0 of 0" />
-          </dl>
           <SummaryMessage icon={<Info className="size-5" />}>
-            This plan has no sessions, so there is nothing to track yet.
+            The plan was generated but contains no study sessions, so there is nothing to track.
           </SummaryMessage>
         </>
       );
@@ -92,9 +95,7 @@ function SummaryBody({ view }: ProgressSummaryProps) {
 }
 
 function ReadySummary({ view }: { readonly view: Extract<ProgressView, { status: 'ready' }> }) {
-  const percent =
-    view.plannedMinutes > 0 ? Math.round((view.completedMinutes / view.plannedMinutes) * 100) : 0;
-  const allDone = view.totalSessions > 0 && view.completedSessions === view.totalSessions;
+  const allDone = view.completedSessions === view.totalSessions;
   const notStarted = view.completedSessions === 0;
 
   const status = allDone ? (
@@ -109,14 +110,14 @@ function ReadySummary({ view }: { readonly view: Extract<ProgressView, { status:
 
   return (
     <>
-      <SummaryHeader aside={<div className="flex items-center gap-2">{status}</div>} />
+      <SummaryHeader aside={status} />
       <div className="mt-4 flex items-center gap-4">
         <p className="text-3xl font-extrabold tracking-tight text-ink tabular-nums">
-          {percent}%<span className="sr-only"> of planned minutes completed</span>
+          {view.percentComplete}%<span className="sr-only"> of planned minutes completed</span>
         </p>
         <div className="flex-1">
           <ProgressBar
-            value={percent}
+            value={view.percentComplete}
             label="Planned minutes completed"
             tone={allDone ? 'green' : 'blue'}
           />
@@ -127,10 +128,19 @@ function ReadySummary({ view }: { readonly view: Extract<ProgressView, { status:
         <ProgressStat label="Completed" value={String(view.completedMinutes)} unit="min" />
         <ProgressStat label="Remaining" value={String(view.remainingMinutes)} unit="min" />
         <ProgressStat
-          label="Sessions done"
+          label="Sessions completed"
           value={`${String(view.completedSessions)} of ${String(view.totalSessions)}`}
         />
       </dl>
+      {notStarted ? (
+        <SummaryMessage icon={<Info className="size-5" />}>
+          No sessions completed yet.
+        </SummaryMessage>
+      ) : allDone ? (
+        <SummaryMessage icon={<CircleCheck className="size-5 text-green" />}>
+          Every planned session is complete.
+        </SummaryMessage>
+      ) : null}
     </>
   );
 }

@@ -1,12 +1,15 @@
 import { formatDayLabel, formatDuration } from '@/lib/format';
 
+import type { SessionId } from '../types/planner';
 import type { DayPlanView } from '../types/view';
 import { StudySessionCard } from './StudySessionCard';
 
 interface DayGroupProps {
   readonly day: DayPlanView;
   readonly dailyCapacityMinutes: number;
-  readonly onSessionCompletedChange?: ((sessionId: string, completed: boolean) => void) | undefined;
+  /** Omitted → completion controls are disabled (e.g. while a new plan is generating). */
+  readonly onSessionCompletedChange?:
+    ((sessionId: SessionId, completed: boolean) => void) | undefined;
 }
 
 /** Sessions for one study day. Totals are derived from the sessions shown, never stored. */
@@ -31,12 +34,13 @@ export function DayGroup({ day, dailyCapacityMinutes, onSessionCompletedChange }
         </p>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2">
-        {day.sessions.map(({ session, syncStatus }) => (
+        {day.sessions.map(({ session, syncStatus, request }) => (
           <li key={session.id}>
             <StudySessionCard
               session={session}
               dayLabel={dayLabel}
               syncStatus={syncStatus}
+              request={request}
               onCompletedChange={
                 onSessionCompletedChange
                   ? (completed) => {

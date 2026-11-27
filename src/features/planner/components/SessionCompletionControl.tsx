@@ -1,67 +1,57 @@
-import { Check } from 'lucide-react';
+import { Check, Undo2 } from 'lucide-react';
 
+import { Spinner } from '@/components/ui/Spinner';
 import { cn } from '@/lib/cn';
 
 interface SessionCompletionControlProps {
-  readonly id: string;
+  /** Confirmed completion state (from the plan, never from the pending request). */
   readonly completed: boolean;
-  /** Full description for assistive technology, e.g. "Mathematics, Tue 8 Dec, 5:00 pm". */
+  readonly saving: boolean;
+  /** e.g. "Core methods practice, Mathematics, Tue 8 Dec, 5:00 pm". */
   readonly sessionDescription: string;
-  /** Omitted → the control is shown but disabled (design preview / not yet connected). */
-  readonly onCompletedChange?: ((completed: boolean) => void) | undefined;
+  /** Omitted → shown disabled (e.g. while a new plan is being generated). */
+  readonly onRequest?: ((completed: boolean) => void) | undefined;
 }
 
 /**
- * Per-session completed/incomplete control (R-CTRL-07). A real checkbox, so it is keyboard
- * operable (Space) and announces its state; visible text and icon change with the state.
+ * Per-session completed/incomplete action (R-CTRL-07): a real button, so Enter and Space work.
+ * Its label names the action it performs ("Mark complete" / "Mark incomplete"); the confirmed
+ * status is shown separately on the card. Disabled while that session's request is pending.
  */
 export function SessionCompletionControl({
-  id,
   completed,
+  saving,
   sessionDescription,
-  onCompletedChange,
+  onRequest,
 }: SessionCompletionControlProps) {
-  const disabled = !onCompletedChange;
+  const disabled = saving || !onRequest;
+  const action = completed ? 'Mark incomplete' : 'Mark complete';
   return (
-    <label
-      htmlFor={id}
+    <button
+      type="button"
+      disabled={disabled}
+      aria-busy={saving || undefined}
+      aria-label={`${action}: ${sessionDescription}`}
+      onClick={() => {
+        onRequest?.(!completed);
+      }}
       className={cn(
-        'relative inline-flex',
-        disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+        'inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold transition-colors sm:h-9',
+        'disabled:cursor-not-allowed',
+        completed
+          ? 'border-control-border bg-white text-ink hover:bg-off-white'
+          : 'border-green bg-green text-white hover:bg-green/90',
+        disabled && !saving && 'opacity-60',
       )}
     >
-      <input
-        id={id}
-        type="checkbox"
-        checked={completed}
-        disabled={disabled}
-        onChange={(event) => {
-          onCompletedChange?.(event.target.checked);
-        }}
-        aria-label={`Mark ${sessionDescription} as complete`}
-        className="peer sr-only"
-      />
-      <span
-        aria-hidden="true"
-        className={cn(
-          'inline-flex h-9 items-center gap-2 rounded-full border pr-3.5 pl-1.5 text-sm font-bold transition-colors',
-          'peer-focus-visible:focus-ring-peer',
-          completed
-            ? 'border-green/30 bg-mint text-green'
-            : 'border-control-border bg-white text-ink',
-          !disabled && !completed && 'hover:bg-off-white',
-        )}
-      >
-        <span
-          className={cn(
-            'inline-flex size-6 items-center justify-center rounded-full border',
-            completed ? 'border-green bg-green text-white' : 'border-control-border bg-white',
-          )}
-        >
-          {completed ? <Check className="size-3.5" strokeWidth={3} /> : null}
-        </span>
-        {completed ? 'Completed' : 'Mark complete'}
-      </span>
-    </label>
+      {saving ? (
+        <Spinner className="size-4" />
+      ) : completed ? (
+        <Undo2 aria-hidden="true" className="size-4" />
+      ) : (
+        <Check aria-hidden="true" className="size-4" strokeWidth={3} />
+      )}
+      {saving ? 'Saving…' : action}
+    </button>
   );
 }

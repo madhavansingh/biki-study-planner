@@ -5,6 +5,8 @@
  */
 export type ProgressView =
   | { readonly status: 'noPlan' }
+  /** A saved plan is being loaded: no figures yet (never shown as zeros). */
+  | { readonly status: 'loading' }
   | { readonly status: 'unavailable' }
   | { readonly status: 'empty' }
   | {
@@ -14,4 +16,6 @@ export type ProgressView =
       readonly remainingMinutes: number;
       readonly completedSessions: number;
       readonly totalSessions: number;
+      /** 0–100, by minutes; 0 when nothing is planned. */
+      readonly percentComplete: number;
     };

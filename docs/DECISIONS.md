@@ -39,8 +39,12 @@ Statuses: `APPROVED` (fixed by the assessment or the owner), `PROPOSED` (needs v
 | D-33 | 2026-11-27 | Two-stage response validation: Zod schema, then plan rules | APPROVED (Prompt 4) |
 | D-34 | 2026-11-27 | Operation-ID strategy: one id per logical operation | APPROVED (Prompt 4) |
 | D-35 | 2026-11-27 | Timeout 8 s; Retry-After fallback 30 s | APPROVED (Prompt 4) |
-| D-36 | 2026-11-27 | Scenarios affect generation only; no scenarios for SM-12c–e | APPROVED (Prompt 4) |
+| D-36 | 2026-11-27 | Scenarios target one request type; no scenarios for SM-12c–e | APPROVED (Prompt 4; amended Prompt 5) |
 | D-37 | 2026-11-27 | Client persists only the confirmed plan id | APPROVED (Prompt 4) |
+| D-38 | 2026-11-27 | Completion is confirmed-state-first (no optimistic updates) | APPROVED (Prompt 5) |
+| D-39 | 2026-11-27 | Completion control is an action button, not a checkbox | APPROVED (Prompt 5) |
+| D-40 | 2026-11-27 | Stale-version conflict refetches the plan | APPROVED (Prompt 5) |
+| D-41 | 2026-11-27 | Completion disabled while a new plan is generating | APPROVED (Prompt 5) |
 
 ---
 
@@ -170,3 +174,18 @@ Scenarios apply to `POST /plans` only, so a fault scenario never blocks restorin
 
 ### D-37 Client persists only the confirmed plan id — APPROVED
 The client stores `biki.planner.confirmedPlanId.v1`. The plan itself lives in mock-server storage and is re-fetched and re-validated on load, so a tampered or stale local copy can never be shown as confirmed.
+
+### D-36 amendment (Prompt 5)
+Scenarios now declare a `target` (`generate` or `completion`). `completionFails` targets completion only, so reviewers can generate a plan and then watch saves fail.
+
+### D-38 Confirmed-state-first completion — APPROVED
+The assessment allows rollback or an unsynced label (p.3). We never change confirmed state before the server confirms, so nothing ever needs rolling back: the card shows "Saving…" beside the unchanged confirmed status, and on failure the confirmed status simply remains, with a reason. Progress cannot count a failed save (R-COMP-05). Cost: about 0.6 s before a click is reflected, which the Saving state makes visible.
+
+### D-39 Action button instead of a checkbox — APPROVED
+A checkbox's checked state would have to show either the confirmed or the requested value while saving, and both mislead. A button labelled with its action ("Mark complete" / "Mark incomplete") plus a separate status badge keeps "what is true" and "what you can do" apart, and Enter/Space work natively.
+
+### D-40 Version conflicts refetch — APPROVED
+A 409 `versionMismatch` means the confirmed plan in this tab is stale. The hook invalidates the plan query and shows the server's state with an explanation, rather than retrying blindly with a newer version (the learner may no longer want the change). Fuller reconciliation is Prompt 7.
+
+### D-41 No completion during generation — APPROVED
+While `generatePlan` is pending, the visible plan may be replaced, so completion buttons are disabled until the request settles.

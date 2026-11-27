@@ -191,3 +191,21 @@ Also run, all exit 0: `npm run typecheck`, `npm run lint`, `npm run build`, `npm
 | `src/features/planner/utils/planView.test.ts` | 1 | grouping by IST day |
 
 **Still NOT RUN / not written:** completion totals and rollback (C-COMP-*, Prompt 5); late response, unmount cleanup, retry bound, 429 countdown (C-GEN-05..10, U-RETRY-*, Prompts 6–7); draft persistence (Prompt 7); E2E (Prompt 9); axe (Prompt 8–9). Coverage has not been measured yet (Prompt 9).
+
+### Run 2026-11-27, after Prompt 5: `npm test` → 24 files, **237 passed, 0 failed** (three consecutive runs)
+
+Also run, all exit 0: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run format:check`.
+
+New or changed in Prompt 5:
+
+| File | Tests | Covers |
+|---|---|---|
+| `src/features/planner/components/PlannerWorkspace.completion.test.tsx` | 11 | Complete/reverse with exact totals; `expectedVersion` 1→2; operation id format; two sessions independent; fully completed; failed complete/reversal keep totals and allow retry; stale version → refetch; duplicate clicks → 1 request; independent pending; disabled during generation; Loading while restoring |
+| `src/features/progress/utils/deriveProgress.test.ts` | 10 | The 10 progress cases (empty, one incomplete/complete, multiple, durations, all/some/none complete, zero minutes, non-negative remaining) + de-duplication |
+| `src/features/progress/components/ProgressSummary.test.tsx` | 6 | States A–F |
+| `src/features/planner/components/StudySessionCard.test.tsx` | 6 | Status text vs action, saving (disabled, busy, unchanged status), failure alert + retry enabled |
+| `src/features/planner/utils/applyCompletion.test.ts` | 3 | Authoritative merge, foreign plan ignored, older version ignored |
+
+**Strength check:** with the per-session in-flight guard removed, "ignores repeated clicks on a pending session" fails (2 requests). The guard was restored and the suite re-run.
+
+**Still NOT RUN / not written:** bounded retry and 429 countdown (Prompt 6); late responses, lost-response reconciliation, draft persistence (Prompt 7); E2E (Prompt 9); axe (Prompts 8–9); coverage (Prompt 9).

@@ -103,14 +103,17 @@ function deriveActivity(state: {
   readonly isRestoring: boolean;
   readonly restoreError: ApiError | null;
 }): PlanActivity {
-  if (state.isGenerating) return { kind: 'loading', label: 'Generating your plan…' };
+  if (state.isGenerating)
+    return { kind: 'loading', label: 'Generating your plan…', phase: 'generate' };
   if (state.outcome.kind === 'failed')
     return { kind: 'failed', error: state.outcome.error, during: 'generate' };
   if (state.outcome.kind === 'emptyResult') {
     const { input, replanning } = state.outcome.plan;
     return { kind: 'emptyResult', input, note: replanning.note };
   }
-  if (state.isRestoring) return { kind: 'loading', label: 'Loading your saved plan…' };
+  if (state.isRestoring) {
+    return { kind: 'loading', label: 'Loading your saved plan…', phase: 'restore' };
+  }
   if (state.restoreError) return { kind: 'failed', error: state.restoreError, during: 'restore' };
   return { kind: 'idle' };
 }

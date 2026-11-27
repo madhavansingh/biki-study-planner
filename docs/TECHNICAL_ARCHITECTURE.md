@@ -1,6 +1,6 @@
 # Technical Architecture
 
-**Status:** Toolchain and folders `VERIFIED` (Prompt 1). UI components `IMPLEMENTED` (Prompt 2, §3). Form state and validation `IMPLEMENTED + TESTED` (Prompt 3, §15). **Typed mock API, runtime validation, generator, scenarios, idempotency, persistence and server state `IMPLEMENTED + TESTED` (Prompt 4, §16).** §4–§10 below are the original proposals: where they differ from §16, §16 is what was built. Completion UI (P5), retry/recovery UI (P6) and late-response/reconciliation/draft persistence (P7) are `NOT IMPLEMENTED`.
+**Status:** Toolchain and folders `VERIFIED` (Prompt 1). UI components `IMPLEMENTED` (Prompt 2, §3). Form state and validation `IMPLEMENTED + TESTED` (Prompt 3, §15). **Typed mock API, runtime validation, generator, scenarios, idempotency, persistence and server state `IMPLEMENTED + TESTED` (Prompt 4, §16). Session completion and derived progress `IMPLEMENTED + TESTED` (Prompt 5, §17).** §4–§10 below are the original proposals: where they differ from §16, §16 is what was built. Retry/recovery UI (P6) and late-response/reconciliation/draft persistence (P7) are `NOT IMPLEMENTED`.
 
 ## 1. Architectural goals
 
@@ -407,3 +407,50 @@ The unsynced form draft is not persisted yet (Prompt 7). It is never treated as 
 * `useQuery(['plan', id])` restores the confirmed plan. `useMutation` runs generation, and only a validated plan with ≥ 1 session is written to the cache and becomes confirmed.
 * An empty result or failure is shown as `activity` above the unchanged plan.
 * `PlannerWorkspace` maps state → `PlanAreaView { activity, plan }` (`toPlanDisplay` groups sessions by IST day) and `ProgressView` (`deriveProgress`).
+
+## 17. Session completion and progress — `IMPLEMENTED + TESTED` (Prompt 5, 27 Nov 2026)
+
+### 17.1 Confirmed-state-first workflow (`features/planner/hooks/useSessionCompletion.ts`)
+
+```
+click "Mark complete"
+  → guard: ignore if this session is already in flight (ref) or already in the requested state
+  → read the latest confirmed session from the plan query cache (current version)
+  → resolveIntent({sessionId, completed, expectedVersion}) → operation id (reused only for a retry of the same change)
+  → request state: { status: 'saving' }   (button disabled + "Saving…"; confirmed status unchanged)
+  → api.setSessionCompletion(id, completed, version, operationId)   (adapter validates the reply)
+      success → queryClient.setQueryData(plan, applyCompletion(plan, result))  ← authoritative session + planVersion
+                request: 'saved', polite announcement
+      failure → cache untouched; request: 'failed' + reason (card alert); intent kept for retry
+                409 versionMismatch → invalidate + refetch the plan, intent discarded
+```
+
+* **One store:** the React Query plan cache (`['plan', planId]`) is the only confirmed session state. The hook keeps a per-session `CompletionRequestState` map (`idle`/`saving`/`saved`/`failed`) for UI feedback only. It is never used for totals or status.
+* **No optimistic updates:** status badges, the card colour and progress read only the confirmed session (`session.completed`).
+* **Versions (D-32):** `expectedVersion` is the confirmed session's `version` at click time, read from the cache, so a second change after a confirmation uses the server-returned version (1 → 2 → 3 in tests). Nothing is incremented locally. `applyCompletion` ignores results for another plan or with an older session version.
+* **Independent sessions:** the guard and request state are per session, so a pending session never blocks another.
+* **While a new plan is generating** completion controls are disabled; there is nothing to complete in a plan that is about to be replaced.
+
+### 17.2 Progress (`features/progress/utils/deriveProgress.ts`)
+
+All figures come from the confirmed plan's `sessions` (de-duplicated by id):
+
+| Figure | Definition |
+|---|---|
+| Planned minutes | Σ `durationMinutes` of all sessions |
+| Completed minutes | Σ `durationMinutes` where `completed === true` |
+| Remaining minutes | `max(0, planned − completed)` |
+| Sessions completed / total | count with `completed === true` / count of sessions |
+| Percent | `round(completed / planned × 100)`, capped at 100; 0 when planned is 0 |
+
+`ProgressView` states: `noPlan`, `loading` (restoring a saved plan), `unavailable` (restore failed), `empty` (valid plan with zero sessions and no previous plan), `ready` (with the figures). None of the non-ready states shows numbers.
+
+### 17.3 UI
+
+* `SessionCompletionControl` is a `<button>` whose label names its action ("Mark complete: <title, subject, day, time>" / "Mark incomplete: …"). It is 44px tall on mobile and 36px from 640px, disabled + `aria-busy` while saving.
+* `StudySessionCard` shows the confirmed status as a badge ("Completed" / "Not done yet"), "Saved" after confirmation, and a `role=alert` reason after a failure.
+* `StudyPlanSection` has a visually hidden `aria-live="polite"` region for the latest result. `ProgressSummary` is also `aria-live="polite"`.
+
+### 17.4 Dev scenario
+
+`completionFails` (target `completion`) makes every `PATCH /sessions/:id/completion` return 503 while generation stays normal (`ScenarioConfig.target`, D-36 updated).

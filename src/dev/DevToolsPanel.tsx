@@ -58,8 +58,11 @@ export function DevToolsPanel({ backend }: DevToolsPanelProps) {
         </div>
         <p className="text-sm text-muted">
           <span className="font-mono text-ink">{config.stateMatrixRows.join(', ')}</span> ·{' '}
-          {config.description} Applies to <span className="font-mono">generatePlan</span> only.
-          Adjustable vs fixed schedules come from the learner&apos;s switch.
+          {config.description} Applies to{' '}
+          <span className="font-mono">
+            {config.target === 'generate' ? 'generatePlan' : 'setSessionCompletion'}
+          </span>{' '}
+          only. Adjustable vs fixed schedules come from the learner&apos;s switch.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-2 font-mono text-sm text-ink">

@@ -150,7 +150,12 @@ export function createMockServer({ storage, initialState, today }: MockServerOpt
     return plan ? json(200, plan) : errorResponse(404, 'notFound');
   }
 
-  function handleCompletion(request: HttpRequest, sessionId: string): HttpResponse {
+  function handleCompletion(
+    request: HttpRequest,
+    sessionId: string,
+    scenario: ScenarioId,
+  ): HttpResponse {
+    if (scenario === 'completionFails') return errorResponse(503, 'unavailable');
     const body = completionBodySchema.safeParse(request.body);
     if (!body.success) return errorResponse(400, 'badRequest');
     const { completed, expectedVersion, operationId } = body.data;
@@ -200,7 +205,7 @@ export function createMockServer({ storage, initialState, today }: MockServerOpt
       if (request.method === 'GET' && planMatch?.[1])
         return handleGetPlan(decodeURIComponent(planMatch[1]));
       if (request.method === 'PATCH' && completionMatch?.[1]) {
-        return handleCompletion(request, decodeURIComponent(completionMatch[1]));
+        return handleCompletion(request, decodeURIComponent(completionMatch[1]), scenario);
       }
       return errorResponse(404, 'notFound');
     },

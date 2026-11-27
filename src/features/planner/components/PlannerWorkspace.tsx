@@ -8,6 +8,7 @@ import { formatLongDate } from '@/lib/format';
 
 import { CONFIGURATION_FIELD_IDS } from '../fieldIds';
 import { usePlannerForm } from '../hooks/usePlannerForm';
+import { useSessionCompletion } from '../hooks/useSessionCompletion';
 import { useStudyPlan } from '../hooks/useStudyPlan';
 import type { PlanActivity } from '../types/view';
 import { describeGenerateBlockers } from '../utils/formState';
@@ -18,12 +19,13 @@ import { WorkspaceIntro } from './WorkspaceIntro';
 
 /**
  * The single planner workspace: configuration form → validated `PlannerInput` → `generatePlan`
- * through the API adapter → last confirmed plan. Completion updates arrive in Prompt 5.
+ * through the API adapter → last confirmed plan → confirmed completion updates → derived progress.
  */
 export function PlannerWorkspace() {
   const demoDate = useDemoDate();
   const studyPlan = useStudyPlan();
   const form = usePlannerForm({ demoDate, onValidSubmit: studyPlan.generate });
+  const completion = useSessionCompletion(studyPlan.plan?.planId ?? null);
 
   const focusFirstField = () => {
     document.getElementById(CONFIGURATION_FIELD_IDS.examDate)?.focus();
@@ -61,9 +63,13 @@ export function PlannerWorkspace() {
         <StudyPlanSection
           view={{
             activity: studyPlan.activity,
-            plan: studyPlan.plan ? toPlanDisplay(studyPlan.plan) : null,
+            plan: studyPlan.plan ? toPlanDisplay(studyPlan.plan, completion.requests) : null,
           }}
           onStart={focusFirstField}
+          onSessionCompletedChange={(sessionId, completed) => {
+            void completion.setCompletion(sessionId, completed);
+          }}
+          announcement={completion.announcement}
         />
       }
     />
@@ -76,6 +82,7 @@ function toProgressView(
 ): ProgressView {
   if (sessions) return deriveProgress(sessions);
   if (activity.kind === 'emptyResult') return { status: 'empty' };
+  if (activity.kind === 'loading' && activity.phase === 'restore') return { status: 'loading' };
   if (activity.kind === 'failed' && activity.during === 'restore') return { status: 'unavailable' };
   return { status: 'noPlan' };
 }
