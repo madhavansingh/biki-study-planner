@@ -1,0 +1,121 @@
+# Implementation Plan — 10-Prompt Roadmap
+
+**This is a roadmap only. No stage has been started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
+
+Git is handled manually by the owner after each stage. The assistant never stages, commits or pushes.
+
+| # | Stage | Main requirements | Status |
+|---|---|---|---|
+| 0 | Documentation foundation | — | Done (this set of docs) |
+| 1 | Project architecture and application setup | R-FRAME-01, R-ARCH-01, R-TEST-01, R-SUB-02 | NOT STARTED |
+| 2 | BIKI design research and interface implementation | R-VIS-*, R-RESP-02..05 | NOT STARTED |
+| 3 | Core functionality and validation | R-CTRL-*, R-VAL-*, SM-01..04 | NOT STARTED |
+| 4 | Typed mock API and plan generation | R-API-*, R-PLAN-*, R-SCOPE-*, SM-05..07 | NOT STARTED |
+| 5 | Session management and progress | R-COMP-*, R-PROG-*, SM-08 | NOT STARTED |
+| 6 | Error handling and retry/recovery | SM-09..12, R-SM-02 | NOT STARTED |
+| 7 | Concurrency, response validation, persistence | SM-13..15, R-API-06..07 | NOT STARTED |
+| 8 | Responsive design and accessibility | R-RESP-01, R-A11Y-* | NOT STARTED |
+| 9 | Automated testing and verification | R-TEST-* | NOT STARTED |
+| 10 | Final audit and submission preparation | R-SUB-*, R-AI-*, R-DES-01 | NOT STARTED |
+
+---
+
+## Prompt 1 — Project architecture and application setup
+
+- **Objective:** a runnable, strictly typed React + TypeScript + Tailwind skeleton with the agreed folder structure and quality scripts.
+- **Scope:** Vite React-TS scaffold; Tailwind; ESLint; Vitest + RTL; Playwright install; `tsconfig` strict; scripts `dev`, `build`, `typecheck`, `lint`, `test`, `test:e2e`; folder skeleton from TECHNICAL_ARCHITECTURE §3; `ClockProvider` stub with demo date; root `README.md` setup section.
+- **Expected output:** app renders a placeholder workspace shell; lockfile committed by owner.
+- **Dependencies:** Prompt 0 docs; approval of DECISIONS D-05..D-08 (tooling).
+- **Requirements covered:** R-FRAME-01, R-ARCH-01 (structure), R-TEST-01 (scripts exist), R-SUB-02 (lockfile, README).
+- **Acceptance criteria:** `npm install`, `npm run dev`, `typecheck`, `lint`, `test` (one smoke test), `build` all succeed; no unnecessary dependencies.
+- **Verification:** run each command and paste outcomes into the stage summary; open the dev server in a browser.
+
+## Prompt 2 — BIKI design research and interface implementation
+
+- **Objective:** BIKI-faithful tokens, primitives and a static workspace layout.
+- **Scope:** visual re-inspection of https://mybiki.in/ and `#teachers` (screenshots kept out of repo or under `design/reference/` if licence-appropriate); Tailwind theme tokens; self-hosted Inter; UI primitives (Button, Card, Field, chips, Switch, Badge, Alert); static ConfigPanel / PlanBoard / ProgressSummary with synthetic placeholder data; dev-only area styling.
+- **Expected output:** static workspace at 1440/768/390 matching DESIGN_SYSTEM.md.
+- **Dependencies:** Prompt 1.
+- **Requirements:** R-VIS-01..09, R-RESP-02..05, R-A11Y-06/07 (baseline).
+- **Acceptance:** tokens only (no ad-hoc hex in components); control heights aligned at 44px; contrast rules respected; adaptations logged.
+- **Verification:** browser check at three widths; contrast spot checks; update DESIGN_SYSTEM.md with confirmed values.
+
+## Prompt 3 — Study Planner core functionality and validation
+
+- **Objective:** working form with validation and the replanning switch.
+- **Scope:** `domain/formValidation.ts`, `usePlannerForm`, date/minutes/subjects/switch controls, inline errors, Generate enablement, context summary, empty state, Asia/Kolkata + injectable clock utilities.
+- **Expected output:** SM-01, SM-02, SM-03a–d demonstrable; switch has visible explanation.
+- **Dependencies:** Prompt 2.
+- **Requirements:** R-CTRL-01..08, R-VAL-01..07, R-COMP-01 (validity part), SM-01..03.
+- **Acceptance:** invalid states explain field + correction; editing one field never clears another; Generate disabled when invalid.
+- **Verification:** unit tests U-FORM-*; manual keyboard pass of form.
+
+## Prompt 4 — Typed mock API and study plan generation
+
+- **Objective:** typed adapter, mock server, fixtures, scenario selector, generation flow.
+- **Scope:** `api/contract.ts`, Zod schemas, adapter with timeout/abort, mock server with deterministic delays, fixtures (≤7 days, ≤12 sessions, switch variants), `useGeneratePlan`, `getPlan`, dev-only ScenarioSelector, plan rendering.
+- **Expected output:** SM-04 (observable switch effect), SM-05, SM-06, SM-07.
+- **Dependencies:** Prompt 3; decision D-10 (switch behaviour), D-15 (empty plan).
+- **Requirements:** R-API-01..05, R-SCOPE-01..06, R-PLAN-07, R-ARCH-02, R-ARCH-05.
+- **Acceptance:** components never import `mocks/`; selector absent from prod build; times shown in IST.
+- **Verification:** A-API-01/02, C-GEN-01..03; build + bundle grep for selector.
+
+## Prompt 5 — Session management and progress calculations
+
+- **Objective:** reversible completion and truthful summary.
+- **Scope:** `setSessionCompletion` with `expectedVersion` + `operationId`, `useSetSessionCompletion`, optimistic overlay, `deriveProgress`, ProgressSummary states (unavailable / empty / ready).
+- **Expected output:** SM-08a–c, PS-01..04.
+- **Dependencies:** Prompt 4.
+- **Requirements:** R-COMP-02..03, R-PROG-01..04, R-ARCH-04.
+- **Acceptance:** no stored counters; true/false contribute exactly once; zero vs unavailable distinguishable.
+- **Verification:** U-PROG-*, C-COMP-01..03, C-COMP-05.
+
+## Prompt 6 — Error handling and retry/recovery
+
+- **Objective:** every failure has a useful message, preserved state and bounded recovery.
+- **Scope:** `ApiError` normalisation, ErrorBanner, retry policy (documented bound), 429 countdown, offline detection, completion rollback, ErrorBoundary.
+- **Expected output:** SM-09, SM-10a–d, SM-11, SM-12a–e (UI side).
+- **Dependencies:** Prompts 4–5.
+- **Requirements:** R-COMP-04..05, R-PLAN-06, R-SM-02, R-CTRL-06.
+- **Acceptance:** previous confirmed plan always retained on failure; Retry bounded and documented; no rapid requests on 429.
+- **Verification:** C-GEN-04..06, C-GEN-09, C-COMP-04, U-RETRY-*.
+
+## Prompt 7 — Advanced concurrency, response validation and persistence
+
+- **Objective:** late responses, duplicates, idempotency and reload restoration.
+- **Scope:** `validatePlan` semantic checks; request sequencing + abort; payload-hash intent dedupe and operation-ID reuse; mock idempotency log + 409 conflicts; persistence keys (form, confirmed plan, pending ops) separate from mock-server state; unsynced labelling; unmount cleanup.
+- **Expected output:** SM-12 (validation logic), SM-13, SM-14a–c, SM-15a–c.
+- **Dependencies:** Prompt 6.
+- **Requirements:** R-PLAN-01..06, R-API-06..07, R-ARCH-03.
+- **Acceptance:** late response can never overwrite newer intent; lost-response retry yields exactly one plan; reload restores input + confirmed plan.
+- **Verification:** U-PLAN-*, M-SRV-*, C-GEN-07/08/10, C-PERSIST-*, U-PERSIST-01.
+
+## Prompt 8 — Responsive design and accessibility
+
+- **Objective:** polished 1440/768/390 layouts and WCAG-minded interaction.
+- **Scope:** layout refinement, mobile summary, focus styles, ARIA live regions, dialog/drawer (if used) with focus trap/return, reduced motion, text sizing.
+- **Expected output:** responsive, keyboard-complete workspace.
+- **Dependencies:** Prompts 2–7.
+- **Requirements:** R-RESP-01..05, R-A11Y-01..07, R-FEAT-03.
+- **Acceptance:** no horizontal scroll at 390; info text ≥ 14px; axe 0 serious/critical; full keyboard path.
+- **Verification:** browser checks at three widths; axe; manual keyboard run recorded.
+
+## Prompt 9 — Automated testing and verification
+
+- **Objective:** complete the mandated test suite and quality gates.
+- **Scope:** fill gaps in TEST_PLAN.md; E2E-POS and E2E-FAIL; coverage report; build/typecheck/lint.
+- **Expected output:** all TEST_PLAN results recorded from real runs.
+- **Dependencies:** Prompts 1–8.
+- **Requirements:** R-TEST-01..08.
+- **Acceptance:** every p.5 mandatory test exists and passes; coverage ≥ 80%; static checks clean.
+- **Verification:** command outputs captured; TEST_PLAN and STATE_MATRIX updated with actual results.
+
+## Prompt 10 — Final assessment audit and submission preparation
+
+- **Objective:** requirement-by-requirement audit and submission package.
+- **Scope:** audit against ASSESSMENT_REQUIREMENTS; finalise submission `STATE_MATRIX.md` (actual results), `REPORT.md` (decisions, effort, gaps, next steps), `AI_USAGE.md`, root `README.md`; capture screenshots at 1440/768/390; three annotated comparisons; demo-video script and checklist; licence disclosures.
+- **Expected output:** repository ready for the owner's final commit; [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md) complete except owner-only items (commit SHA, video upload, form submission).
+- **Dependencies:** Prompt 9.
+- **Requirements:** R-SUB-01..10, R-AI-01..04, R-DES-01..02, R-VIS-07, R-LIVE-01.
+- **Acceptance:** no unverified claims; every SM row has evidence and actual result.
+- **Verification:** fresh-clone install + run; checklist walk-through.
