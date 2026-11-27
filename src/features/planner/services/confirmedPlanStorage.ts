@@ -19,13 +19,29 @@ function defaultStorage(): Store | null {
   }
 }
 
-export function readConfirmedPlanId(storage: Store | null = defaultStorage()): PlanId | null {
+export type ConfirmedPlanIdReadResult =
+  | { readonly status: 'ok'; readonly planId: PlanId }
+  | { readonly status: 'empty' }
+  | { readonly status: 'corrupt' };
+
+export function readConfirmedPlanIdWithStatus(
+  storage: Store | null = defaultStorage(),
+): ConfirmedPlanIdReadResult {
   try {
     const raw = storage?.getItem(CONFIRMED_PLAN_STORAGE_KEY) ?? null;
-    return isValidId(raw) ? asPlanId(raw) : null;
+    if (raw === null) return { status: 'empty' };
+    if (isValidId(raw)) return { status: 'ok', planId: asPlanId(raw) };
+    clearConfirmedPlanId(storage);
+    return { status: 'corrupt' };
   } catch {
-    return null;
+    clearConfirmedPlanId(storage);
+    return { status: 'corrupt' };
   }
+}
+
+export function readConfirmedPlanId(storage: Store | null = defaultStorage()): PlanId | null {
+  const result = readConfirmedPlanIdWithStatus(storage);
+  return result.status === 'ok' ? result.planId : null;
 }
 
 export function writeConfirmedPlanId(

@@ -22,8 +22,10 @@ export type ScenarioId =
   | 'malformed200'
   | 'overCapacity'
   | 'duplicateReplay'
+  | 'lostResponse'
   | 'operationConflict'
-  | 'completionFails';
+  | 'completionFails'
+  | 'lostResponseCompletion';
 
 /** Which request a scenario applies to; every other request behaves normally. */
 export type ScenarioTarget = 'generate' | 'completion';

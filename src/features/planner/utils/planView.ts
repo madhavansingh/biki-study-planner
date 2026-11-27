@@ -1,6 +1,6 @@
 import { istDateOf } from '@/lib/istTime';
 
-import type { SessionId, StudyPlan } from '../types/planner';
+import type { SessionId, SessionSyncStatus, StudyPlan } from '../types/planner';
 import type { CompletionRequestState, DayPlanView, PlanDisplay } from '../types/view';
 
 const IDLE: CompletionRequestState = { status: 'idle' };
@@ -12,6 +12,7 @@ const IDLE: CompletionRequestState = { status: 'idle' };
 export function toPlanDisplay(
   plan: StudyPlan,
   requests: ReadonlyMap<SessionId, CompletionRequestState> = new Map(),
+  unsyncedIds: ReadonlySet<SessionId> = new Set(),
 ): PlanDisplay {
   const days: readonly DayPlanView[] = plan.studyDays
     .map((date) => ({
@@ -21,10 +22,16 @@ export function toPlanDisplay(
         .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
         .map((session) => {
           const request = requests.get(session.id) ?? IDLE;
+          const syncStatus: SessionSyncStatus =
+            request.status === 'saving'
+              ? 'saving'
+              : unsyncedIds.has(session.id)
+                ? 'unsynced'
+                : 'synced';
           return {
             session,
             request,
-            syncStatus: request.status === 'saving' ? ('saving' as const) : ('synced' as const),
+            syncStatus,
           };
         }),
     }))

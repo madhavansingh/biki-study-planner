@@ -491,3 +491,26 @@ The same policy per session: the failed record keeps a `FailureRecord`, and `set
 ### 18.5 Dev scenarios added
 
 `unavailableOnce` (first send of each operation id → 503, the retry succeeds). `RETRY_AFTER_SECONDS` and the client timeout are injectable (tests use 1 s and 40 ms).
+
+---
+
+## 19. Prompt 7 additions (Concurrency, lost-response reconciliation & persistent recovery)
+
+### 19.1 Late-response protection (`SM-13`)
+
+* `useStudyPlan` maintains a monotonic `requestSeq` ref, an `activeKeyRef` (`stableStringify(input)`), and an `AbortController` ref per active generation request.
+* Editing any configuration input while a generation request is in flight triggers `cancelStaleGeneration()` in `PlannerWorkspace`, which increments `requestSeq`, aborts the active `AbortController`, clears the generating state, preserves the last confirmed plan and current form draft, and surfaces a learner-facing notice.
+* Calling `generate(input)` with different settings while another request is in flight supersedes and aborts the older request; same-input double-clicks remain ignored.
+* Even if an aborted/superseded request settles later, `seq !== requestSeq.current` discards its response before any state, cache, or storage mutation. Unmount aborts any active request.
+
+### 19.2 Lost-response scenarios (`SM-14b`)
+
+* `lostResponse` (target `generate`) and `lostResponseCompletion` (target `completion`) in `scenarioTransport.ts` commit the operation on the mock server first via `server.handle(outgoing, 'normal')`, then drop the first response for that `operationId` (`await wait(null, signal)`) so the client times out.
+* Retrying with the same `operationId` hits the server's idempotency log and replays the committed response without creating a duplicate plan (`replayCount` increments, `planCount` stays 1).
+
+### 19.3 Form draft & pending completion persistence (`SM-15a`, `SM-15b`, `SM-15c`)
+
+* `formStorage.ts` persists the raw `ConfigurationDraft` under `biki.planner.form.v1` with schema versioning (`version: 1`) and Zod validation on read (`readFormDraftWithStatus`).
+* `pendingOpsStorage.ts` persists each completion operation under `biki.planner.pendingOps.v1` **before** the API call, removes it on confirmation (or on `409 versionMismatch`), and validates each entry independently on read (`readPendingOpsWithStatus`) so one corrupt entry does not wipe others.
+* `useSessionCompletion` restores persisted pending ops for the active plan on load, marks unconfirmed sessions `'unsynced'` (`"Not saved"` badge in `StudySessionCard`, never counted in `deriveProgress`), and reconciles them via `setSessionCompletion` using the original `operationId` and `expectedVersion`.
+* Corrupt storage entries in `biki.planner.form.v1`, `biki.planner.confirmedPlanId.v1`, or `biki.planner.pendingOps.v1` are cleared on read and surfaced as calm learner-facing recovery notices (`SM-15c`).

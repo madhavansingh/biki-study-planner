@@ -2,6 +2,8 @@ import { Database, RotateCcw, Wrench } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 
 import { clearConfirmedPlanId } from '@/features/planner/services/confirmedPlanStorage';
+import { clearFormDraft } from '@/features/planner/services/formStorage';
+import { clearAllPendingOps } from '@/features/planner/services/pendingOpsStorage';
 import type { MockBackend } from '@/services/mock/backend';
 import { SCENARIOS, isScenarioId, scenarioConfig } from '@/services/mock/scenarios';
 
@@ -22,6 +24,8 @@ export function DevToolsPanel({ backend }: DevToolsPanelProps) {
   const resetBackend = () => {
     backend.reset();
     clearConfirmedPlanId();
+    clearFormDraft();
+    clearAllPendingOps();
     window.location.reload();
   };
 

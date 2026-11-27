@@ -54,6 +54,8 @@ export function createMockTransport({
   delayFor,
 }: MockTransportOptions): Transport {
   let lastGenerateOperationId: string | null = null;
+  /** Operation ids whose first response was already dropped (`lostResponse` / `lostResponseCompletion`). */
+  const droppedOnce = new Set<string>();
 
   return {
     async send(request, signal): Promise<HttpResponse> {
@@ -71,9 +73,21 @@ export function createMockTransport({
           body: { ...(outgoing.body as object), operationId: lastGenerateOperationId },
         };
       }
-      if (isGenerate(outgoing)) {
-        const body = outgoing.body as { operationId?: unknown } | undefined;
-        if (typeof body?.operationId === 'string') lastGenerateOperationId = body.operationId;
+      const bodyOpId = (outgoing.body as { operationId?: unknown } | undefined)?.operationId;
+      const operationId = typeof bodyOpId === 'string' ? bodyOpId : null;
+      if (isGenerate(outgoing) && operationId !== null) {
+        lastGenerateOperationId = operationId;
+      }
+
+      if (scenario === 'lostResponse' || scenario === 'lostResponseCompletion') {
+        // Server processes and commits normally first.
+        const committed = server.handle(outgoing, 'normal');
+        if (operationId !== null && !droppedOnce.has(operationId)) {
+          droppedOnce.add(operationId);
+          // Transport drops the response; client times out. Retry with same operationId replays.
+          await wait(null, signal);
+        }
+        return roundTrip(committed);
       }
 
       let response = server.handle(outgoing, scenario);

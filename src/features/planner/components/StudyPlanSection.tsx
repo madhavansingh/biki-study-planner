@@ -13,6 +13,7 @@ import { PlanRecoveryPanel } from './PlanRecoveryPanel';
 
 interface StudyPlanSectionProps {
   readonly view: PlanAreaView;
+  readonly notice?: string | null;
   readonly onStart?: (() => void) | undefined;
   readonly onRetry?: () => void;
   readonly onStartFresh?: () => void;
@@ -27,6 +28,7 @@ interface StudyPlanSectionProps {
  */
 export function StudyPlanSection({
   view,
+  notice = null,
   onStart,
   onRetry = noop,
   onStartFresh,
@@ -48,6 +50,14 @@ export function StudyPlanSection({
       </p>
 
       <div className="mt-4 flex flex-col gap-5">
+        {notice && activity.kind !== 'loading' ? (
+          <p
+            role="status"
+            className="rounded-lg bg-warning-soft px-3.5 py-2.5 text-sm font-medium text-warning-ink"
+          >
+            {notice}
+          </p>
+        ) : null}
         {activity.kind === 'loading' ? (
           <PlanLoadingState label={activity.label} compact={plan !== null} />
         ) : null}

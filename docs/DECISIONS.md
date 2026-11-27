@@ -209,3 +209,9 @@ A card per session produced 9–12 heavy cards each with a solid green button, c
 
 ### D-46 Visual restraint — APPROVED
 Removed the initials avatar (fake identity) and swapped the large reference shadow for the soft one on workspace cards. The heading is now product-scale and the progress block compact. BIKI identity stays: cream surfaces, Inter heavy headings with a blue phrase, blue primary action, subject tints.
+
+### D-47 Sequence counter + AbortController for SM-13 — APPROVED
+`useStudyPlan` pairs an `AbortController` with a monotonic `requestSeq` ref and `activeKeyRef`. Same-input double-clicks are ignored, while editing settings mid-flight immediately aborts and supersedes the active request so a late-arriving response can never overwrite newer intent.
+
+### D-48 Separate versioned localStorage keys for draft and pending ops — APPROVED
+Form drafts (`biki.planner.form.v1`) and pending completion operations (`biki.planner.pendingOps.v1`) are stored separately from `biki.planner.confirmedPlanId.v1` and validated with Zod on read. Corrupt entries are cleared individually where possible and surfaced as calm learner-facing notices without crashing.

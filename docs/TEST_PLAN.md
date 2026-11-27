@@ -222,4 +222,16 @@ Also run, all exit 0: `npm run typecheck`, `npm run lint`, `npm run build`, `npm
 
 **Not testable in jsdom:** the global `prefers-reduced-motion` stylesheet rule (Vitest `css: false` empties CSS imports). Verified in the browser through the CSSOM instead (rule present).
 
-**Still NOT RUN / not written:** late responses, lost-response reconciliation, draft persistence (Prompt 7); E2E (Prompt 9); axe (Prompts 8–9); coverage (Prompt 9).
+### Run 2026-11-28, after Prompt 7: `npm test` → 31 files, **285 passed, 0 failed**
+
+Also run, all exit 0: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run format:check`.
+
+| File | Tests | Covers |
+|---|---|---|
+| `src/features/planner/services/formStorage.test.ts` | 5 | `biki.planner.form.v1` write/read, empty/missing storage, malformed JSON, version mismatch, explicit clear |
+| `src/features/planner/services/pendingOpsStorage.test.ts` | 4 | `biki.planner.pendingOps.v1` write/read/remove, per-entry corruption isolation, malformed JSON, clear all |
+| `src/services/mock/scenarioTransport.lostResponse.test.ts` | 2 | `lostResponse` and `lostResponseCompletion`: server commits, first delivery times out, retry replays with `replayCount: 1` |
+| `src/features/planner/hooks/useStudyPlan.lateResponse.test.tsx` | 2 | `SM-13` late-response guard with `AbortController` + monotonic `requestSeq` and unmount abort cleanup |
+| `src/features/planner/components/PlannerWorkspace.persistence.test.tsx` | 5 | End-to-end `SM-13` cancel-on-edit, `SM-14b` lost-response retry, `SM-15a` draft restore, `SM-15b` pending op `"Not saved"` + reload reconciliation, `SM-15c` corrupt storage recovery notices |
+
+**Still NOT RUN / not written:** E2E (Prompt 9); axe (Prompts 8–9); coverage (Prompt 9).

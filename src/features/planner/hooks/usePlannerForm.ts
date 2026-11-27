@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 
 import type { IsoDate } from '@/types/common';
 
+import { readFormDraftWithStatus, writeFormDraft } from '../services/formStorage';
 import type { PlannerInput, Subject } from '../types/planner';
 import type { ConfigurationErrors, ConfigurationField } from '../types/view';
 import {
@@ -34,6 +35,8 @@ export interface PlannerForm {
   /** The normalised input when the draft is valid, otherwise null. */
   readonly validInput: PlannerInput | null;
   readonly isSubmitting: boolean;
+  /** Notice shown if a corrupted saved draft had to be cleared on load (SM-15c). */
+  readonly draftRestoreWarning: string | null;
   readonly setExamDate: (value: string) => void;
   readonly setDailyMinutes: (value: string, options: { readonly commit: boolean }) => void;
   readonly toggleSubject: (subject: Subject) => void;
@@ -47,12 +50,33 @@ export interface PlannerForm {
 export function usePlannerForm({
   demoDate,
   onValidSubmit,
-  initialState = INITIAL_PLANNER_FORM_STATE,
+  initialState,
 }: UsePlannerFormOptions): PlannerForm {
-  const [state, dispatch] = useReducer(plannerFormReducer, initialState);
+  const [hydration] = useState(() => (initialState ? null : readFormDraftWithStatus()));
+  const resolvedInitialState: PlannerFormState =
+    initialState ??
+    (hydration?.status === 'ok'
+      ? { ...INITIAL_PLANNER_FORM_STATE, draft: hydration.draft }
+      : INITIAL_PLANNER_FORM_STATE);
+
+  const [state, dispatch] = useReducer(plannerFormReducer, resolvedInitialState);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [draftRestoreWarning] = useState<string | null>(() =>
+    hydration?.status === 'corrupt'
+      ? 'Your saved form settings could not be read, so we started with default values.'
+      : null,
+  );
   // Synchronous guard: a second click in the same tick cannot slip past a pending state update.
   const inFlight = useRef(false);
+  const mounted = useRef(false);
+
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    writeFormDraft(state.draft);
+  }, [state.draft]);
 
   const validation = useMemo(
     () => validatePlannerDraft(state.draft, demoDate),
@@ -90,6 +114,7 @@ export function usePlannerForm({
     isValid: validation.ok,
     validInput: validation.ok ? validation.value : null,
     isSubmitting,
+    draftRestoreWarning,
     setExamDate: useCallback((value: string) => {
       dispatch({ type: 'setExamDate', value });
     }, []),

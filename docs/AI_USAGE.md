@@ -61,3 +61,6 @@ Candidate for the owner to verify: the WCAG contrast table in [DESIGN_SYSTEM.md 
 | Runtime validation | `zod` 4.6.7 | MIT | Added Prompt 4 |
 | Server state | `@tanstack/react-query` 5.108.4 | MIT | Added Prompt 4 |
 | Images / assets | None. Synthetic content only | — | — |
+
+### Prompt 7 AI Assistance Note
+Prompt 7 (`SM-13` late-response protection, `SM-14b` lost-response scenarios, `SM-15a/b/c` form draft persistence, pending completion ops persistence, and corrupt storage recovery) was implemented and verified with unit and integration tests using Antigravity.

@@ -31,6 +31,28 @@ export function PlannerWorkspace() {
     document.getElementById(CONFIGURATION_FIELD_IDS.examDate)?.focus();
   };
 
+  const handleExamDateChange = (value: string) => {
+    studyPlan.cancelStaleGeneration();
+    form.setExamDate(value);
+  };
+  const handleDailyMinutesChange = (value: string, options: { readonly commit: boolean }) => {
+    studyPlan.cancelStaleGeneration();
+    form.setDailyMinutes(value, options);
+  };
+  const handleSubjectToggle = (subject: Parameters<typeof form.toggleSubject>[0]) => {
+    studyPlan.cancelStaleGeneration();
+    form.toggleSubject(subject);
+  };
+  const handleReplanningChange = (checked: boolean) => {
+    studyPlan.cancelStaleGeneration();
+    form.setAdjustWhenBehind(checked);
+  };
+
+  const planNotice =
+    [studyPlan.staleNotice, studyPlan.restoreWarning, completion.pendingOpsWarning]
+      .filter((n): n is string => n !== null)
+      .join(' ') || null;
+
   return (
     <WorkspaceLayout
       intro={<WorkspaceIntro todayLabel={formatLongDate(demoDate)} />}
@@ -41,10 +63,10 @@ export function PlannerWorkspace() {
           allErrors={form.errors}
           examDateHint={`Must be after today, ${formatLongDate(demoDate)}.`}
           examDateMin={addDays(demoDate, 1)}
-          onExamDateChange={form.setExamDate}
-          onDailyMinutesChange={form.setDailyMinutes}
-          onSubjectToggle={form.toggleSubject}
-          onReplanningChange={form.setAdjustWhenBehind}
+          onExamDateChange={handleExamDateChange}
+          onDailyMinutesChange={handleDailyMinutesChange}
+          onSubjectToggle={handleSubjectToggle}
+          onReplanningChange={handleReplanningChange}
           onFieldBlur={form.touchField}
           canGenerate={
             form.isValid && !form.isSubmitting && studyPlan.blockReasonFor(form.validInput) === null
@@ -52,6 +74,16 @@ export function PlannerWorkspace() {
           isSubmitting={form.isSubmitting}
           generateBlocker={
             describeGenerateBlockers(form.errors) ?? studyPlan.blockReasonFor(form.validInput)
+          }
+          statusMessage={
+            form.draftRestoreWarning ? (
+              <p
+                role="status"
+                className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-ink"
+              >
+                {form.draftRestoreWarning}
+              </p>
+            ) : undefined
           }
           onSubmit={() => {
             void form.submit();
@@ -67,8 +99,11 @@ export function PlannerWorkspace() {
         <StudyPlanSection
           view={{
             activity: studyPlan.activity,
-            plan: studyPlan.plan ? toPlanDisplay(studyPlan.plan, completion.requests) : null,
+            plan: studyPlan.plan
+              ? toPlanDisplay(studyPlan.plan, completion.requests, completion.unsyncedIds)
+              : null,
           }}
+          notice={planNotice}
           onStart={focusFirstField}
           onRetry={() => {
             void studyPlan.retry();

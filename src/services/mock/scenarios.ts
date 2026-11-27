@@ -99,6 +99,15 @@ export const SCENARIOS: readonly ScenarioConfig[] = [
     target: 'generate',
   },
   {
+    id: 'lostResponse',
+    label: 'Lost response (timeout after commit)',
+    description:
+      'The server commits the plan, then the response is dropped before reaching the client. Retry with the same operation id replays it.',
+    stateMatrixRows: ['SM-14b'],
+    delayMs: NORMAL_DELAY_MS,
+    target: 'generate',
+  },
+  {
     id: 'operationConflict',
     label: 'Operation id reused, payload changed',
     description:
@@ -113,6 +122,15 @@ export const SCENARIOS: readonly ScenarioConfig[] = [
     description:
       'Generation works; every "Mark complete/incomplete" request returns 503. Confirmed status and progress must not change.',
     stateMatrixRows: ['SM-09'],
+    delayMs: NORMAL_DELAY_MS,
+    target: 'completion',
+  },
+  {
+    id: 'lostResponseCompletion',
+    label: 'Completion lost response (timeout after commit)',
+    description:
+      'Completion commits on the server, then the first response is dropped. Retry replays the confirmed state.',
+    stateMatrixRows: ['SM-14b'],
     delayMs: NORMAL_DELAY_MS,
     target: 'completion',
   },
