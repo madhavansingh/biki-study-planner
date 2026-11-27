@@ -20,7 +20,7 @@ export type SubmitOutcome =
 interface UsePlannerFormOptions {
   readonly demoDate: IsoDate;
   /** Receives only validated input. A returned promise keeps the form in its submitting state. */
-  readonly onValidSubmit: (input: PlannerInput) => void | Promise<void>;
+  readonly onValidSubmit: (input: PlannerInput) => unknown;
   readonly initialState?: PlannerFormState;
 }
 
@@ -31,6 +31,8 @@ export interface PlannerForm {
   /** Errors the learner should see now (touched fields or after a submit attempt). */
   readonly visibleErrors: ConfigurationErrors;
   readonly isValid: boolean;
+  /** The normalised input when the draft is valid, otherwise null. */
+  readonly validInput: PlannerInput | null;
   readonly isSubmitting: boolean;
   readonly setExamDate: (value: string) => void;
   readonly setDailyMinutes: (value: string, options: { readonly commit: boolean }) => void;
@@ -86,6 +88,7 @@ export function usePlannerForm({
     errors,
     visibleErrors,
     isValid: validation.ok,
+    validInput: validation.ok ? validation.value : null,
     isSubmitting,
     setExamDate: useCallback((value: string) => {
       dispatch({ type: 'setExamDate', value });

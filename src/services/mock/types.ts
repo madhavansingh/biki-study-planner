@@ -17,6 +17,7 @@ export type ScenarioId =
   | 'timeout'
   | 'offline'
   | 'unavailable503'
+  | 'unavailableOnce'
   | 'rateLimited429'
   | 'malformed200'
   | 'overCapacity'

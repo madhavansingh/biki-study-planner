@@ -1,39 +1,28 @@
-import { CalendarDays, Globe } from 'lucide-react';
-
 interface WorkspaceIntroProps {
   /** Formatted demo "today", e.g. "Mon, 7 Dec 2026". */
   readonly todayLabel: string;
 }
 
-/** Page heading. Reference: mybiki.in section heads — eyebrow with rule, heavy tight heading, one blue phrase. */
+/**
+ * Compact page heading. Keeps BIKI's heavy, tight heading with one blue phrase, at product scale
+ * rather than marketing-hero scale.
+ */
 export function WorkspaceIntro({ todayLabel }: WorkspaceIntroProps) {
   return (
-    <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-      <div className="max-w-2xl">
-        <p className="flex items-center gap-3 text-eyebrow text-ink uppercase">
-          <span aria-hidden="true" className="h-0.5 w-8 bg-ink" />
-          Study planner
-        </p>
-        <h1 className="mt-3 text-title text-ink lg:text-display">
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+      <div>
+        <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.035em] text-ink sm:text-[30px]">
           Plan your week <span className="text-blue">before the exam.</span>
         </h1>
-        <p className="mt-3 text-base text-muted lg:text-[17px]">
-          Choose your exam date, daily study time and subjects to build a focused week of sessions,
-          then tick each one off as you go.
+        <p className="mt-1.5 max-w-2xl text-[15px] text-muted">
+          Set your exam date, daily time and subjects. Tick off each session as you finish it.
         </p>
       </div>
-      <dl className="flex flex-wrap gap-2 text-sm">
-        <div className="flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1.5">
-          <CalendarDays aria-hidden="true" className="size-4 text-muted" />
-          <dt className="text-muted">Today</dt>
-          <dd className="font-semibold text-ink">{todayLabel}</dd>
-        </div>
-        <div className="flex items-center gap-1.5 rounded-full border border-border bg-white px-3 py-1.5">
-          <Globe aria-hidden="true" className="size-4 text-muted" />
-          <dt className="text-muted">Time zone</dt>
-          <dd className="font-semibold text-ink">IST</dd>
-        </div>
-      </dl>
+      <p className="shrink-0 text-sm text-muted">
+        Today is <span className="font-semibold text-ink">{todayLabel}</span>
+        <span aria-hidden="true"> · </span>
+        Times in IST
+      </p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 /**
  * Presentation view models. Hooks map request and plan state onto these; components only render.
  */
+import type { RetryAvailability } from '@/features/planner/services/retryPolicy';
 import type { ApiError } from '@/services/api/types';
 import type { IsoDate, IsoDateTime } from '@/types/common';
 
@@ -16,9 +17,14 @@ import type {
 /** Client-side status of one session's completion request (never part of confirmed state). */
 export type CompletionRequestState =
   | { readonly status: 'idle' }
-  | { readonly status: 'saving'; readonly requested: boolean }
+  | { readonly status: 'saving'; readonly requested: boolean; readonly attempt: number }
   | { readonly status: 'saved'; readonly completed: boolean }
-  | { readonly status: 'failed'; readonly requested: boolean; readonly message: string };
+  | {
+      readonly status: 'failed';
+      readonly requested: boolean;
+      readonly message: string;
+      readonly availability: RetryAvailability;
+    };
 
 export interface SessionView {
   /** The confirmed session exactly as the API last returned it. */
@@ -44,8 +50,21 @@ export interface PlanDisplay {
 /** What is happening in the plan area right now, independent of the confirmed plan. */
 export type PlanActivity =
   | { readonly kind: 'idle' }
-  | { readonly kind: 'loading'; readonly label: string; readonly phase: 'generate' | 'restore' }
-  | { readonly kind: 'failed'; readonly error: ApiError; readonly during: 'generate' | 'restore' }
+  | {
+      readonly kind: 'loading';
+      readonly label: string;
+      readonly phase: 'generate' | 'restore';
+      /** 1 for the first send, 2+ for retries of the same operation. */
+      readonly attempt: number;
+    }
+  | {
+      readonly kind: 'failed';
+      readonly error: ApiError;
+      readonly during: 'generate' | 'restore';
+      /** Sends so far for this operation (first send + retries). */
+      readonly attempts: number;
+      readonly availability: RetryAvailability;
+    }
   | { readonly kind: 'emptyResult'; readonly input: PlannerInput; readonly note: string };
 
 export interface PlanAreaView {

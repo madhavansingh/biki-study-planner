@@ -8,7 +8,7 @@ This is a living record. Entries describe only what has actually happened. Nothi
 
 | Tool | Used for | Period |
 |---|---|---|
-| Claude Code (Claude desktop app, model Claude Opus 5.5) | Reading the assessment PDF, inspecting the BIKI reference site in the built-in browser, writing code, tests and documentation, running checks | Prompts 0–5 — 27 Nov 2026 |
+| Claude Code (Claude desktop app, model Claude Opus 5.5) | Reading the assessment PDF, inspecting the BIKI reference site in the built-in browser, writing code, tests and documentation, running checks | Prompts 0–6 — 27 Nov 2026 |
 
 Future tools are added here when used.
 
@@ -22,7 +22,8 @@ Future tools are added here when used.
 | Prompt 3 | Form state + validation | Wrote validation, calendar-date and reducer tests before their implementations (TDD); implemented `usePlannerForm`, the demo-date provider and the selection summary; verified in the browser, including an env-injected build | Owner to review validation messages and D-28..D-31 |
 | Prompt 4 | Mock API + generation | Designed the adapter/transport/server layering; wrote schemas, plan-integrity rules, generator, idempotent mock server, scenario transport, persistence and React Query hooks with their tests; verified every scenario in the browser and the production preview | Owner to review the generator, the switch behaviour (D-10) and D-32..D-37 |
 | Prompt 5 | Completion + progress | Wrote progress and apply-completion tests first; implemented the confirmed-state-first completion hook, action-button control, feedback states and the `completionFails` scenario; checked a test's strength by temporarily removing the duplicate guard (test failed, then guard restored); found and fixed a cross-test storage leak; verified in the browser | Owner to review D-38..D-41 and the completion copy |
-| Prompts 6–10 | — | PENDING | PENDING |
+| Prompt 6 | Recovery + UI refinement | Wrote the retry-policy tests first; implemented bounded retry, Retry-After countdown, offline wait and per-session completion retry; captured before/after screenshots and refined layout, typography and states from a browser review; ran every failure path in the browser; found that Vitest's `css: false` empties `?raw` CSS imports, so the global reduced-motion rule was checked in the browser instead | Owner to review D-42..D-46 and the redesigned session rows |
+| Prompts 7–10 | — | PENDING | PENDING |
 
 ## 3. Representative prompts
 

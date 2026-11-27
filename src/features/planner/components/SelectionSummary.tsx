@@ -68,7 +68,7 @@ export function SelectionSummary({ draft, errors }: SelectionSummaryProps) {
   return (
     <section
       aria-labelledby="selection-summary-title"
-      className="rounded-2xl border border-border bg-off-white p-4"
+      className="rounded-xl bg-off-white px-4 py-3.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="selection-summary-title" className="text-sm font-bold text-ink">
@@ -84,7 +84,7 @@ export function SelectionSummary({ draft, errors }: SelectionSummaryProps) {
           </Badge>
         )}
       </div>
-      <dl className="mt-3 flex flex-col gap-2">
+      <dl className="mt-2.5 flex flex-col gap-1.5">
         {rows.map((row) => {
           const ok = errors[row.field] === undefined;
           return (
@@ -94,7 +94,7 @@ export function SelectionSummary({ draft, errors }: SelectionSummaryProps) {
               ) : (
                 <CircleDashed aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
               )}
-              <dt className="w-28 shrink-0 text-muted">{row.label}</dt>
+              <dt className="w-[7.5rem] shrink-0 text-muted">{row.label}</dt>
               <dd className={cn('min-w-0 font-semibold', ok ? 'text-ink' : 'text-muted')}>
                 {row.value}
                 {ok ? null : <span className="sr-only"> (incomplete)</span>}

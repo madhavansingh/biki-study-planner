@@ -1,19 +1,23 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
+import { useNow } from '@/hooks/useNow';
+import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { usePlannerApi } from '@/hooks/usePlannerApi';
+import { stableStringify } from '@/lib/stableStringify';
 import { toApiError, unwrap } from '@/services/api/errors';
 import { createOperationId } from '@/services/api/ids';
 import type { OperationId } from '@/services/api/types';
 
 import { resolveIntent, settleIntent, type OperationIntent } from '../services/operationIntent';
+import { recordFailure, retryAvailability, type FailureRecord } from '../services/retryPolicy';
 import type { PlanId, SessionId, StudyPlan } from '../types/planner';
 import type { CompletionRequestState } from '../types/view';
 import { applyCompletion } from '../utils/applyCompletion';
 import { describeCompletionError } from '../utils/completionErrorCopy';
 import { planQueryKey } from './useStudyPlan';
 
-export type CompletionOutcome = 'confirmed' | 'failed' | 'ignored';
+export type CompletionOutcome = 'confirmed' | 'failed' | 'ignored' | 'blocked';
 
 interface Options {
   readonly createId?: () => OperationId;
@@ -34,13 +38,24 @@ interface CompletionVariables {
   readonly operationId: OperationId;
 }
 
+type RequestRecord =
+  | { readonly status: 'saving'; readonly requested: boolean; readonly attempt: number }
+  | { readonly status: 'saved'; readonly completed: boolean }
+  | {
+      readonly status: 'failed';
+      readonly requested: boolean;
+      readonly message: string;
+      readonly failure: FailureRecord;
+    };
+
 /**
- * Confirmed-state-first completion updates (assessment p.3 R-COMP-02..05; p.4 SM-08/09).
+ * Confirmed-state-first completion updates (assessment p.3 R-COMP-02..05; p.4 SM-08/09) with
+ * bounded, per-session retries (p.5; DECISIONS D-42).
  *
- * The plan query cache is the single source of truth. A click only records a per-session
- * "saving" request; the cache changes only after the API confirms, using the authoritative
- * session and plan version from the response. A failure leaves the cache untouched. A stale
- * version (409) refetches the plan so the latest confirmed state is shown.
+ * The plan query cache is the single source of truth. A click only records a per-session request
+ * state; the cache changes only after the API confirms, using the authoritative session and plan
+ * version. Retrying the same change re-sends the same payload with the same operation id (at most
+ * MAX_RETRIES times, never before a Retry-After deadline). A stale version (409) refetches the plan.
  */
 export function useSessionCompletion(
   planId: PlanId | null,
@@ -48,13 +63,19 @@ export function useSessionCompletion(
 ): SessionCompletion {
   const api = usePlannerApi();
   const queryClient = useQueryClient();
-  const [requests, setRequests] = useState<ReadonlyMap<SessionId, CompletionRequestState>>(
-    () => new Map(),
-  );
+  const online = useOnlineStatus();
+  const [records, setRecords] = useState<ReadonlyMap<SessionId, RequestRecord>>(() => new Map());
   const [announcement, setAnnouncement] = useState('');
-  // Synchronous per-session guard: a second click in the same tick cannot start another request.
   const inFlight = useRef(new Set<SessionId>());
   const intents = useRef(new Map<SessionId, OperationIntent>());
+
+  const nextDeadline = useMemo(() => {
+    const deadlines = [...records.values()].flatMap((r) =>
+      r.status === 'failed' && r.failure.notBefore !== null ? [r.failure.notBefore] : [],
+    );
+    return deadlines.length > 0 ? Math.max(...deadlines) : null;
+  }, [records]);
+  const now = useNow(nextDeadline);
 
   const { mutateAsync } = useMutation({
     mutationFn: async (variables: CompletionVariables) =>
@@ -68,8 +89,8 @@ export function useSessionCompletion(
       ),
   });
 
-  const setRequest = useCallback((sessionId: SessionId, state: CompletionRequestState) => {
-    setRequests((current) => new Map(current).set(sessionId, state));
+  const setRecord = useCallback((sessionId: SessionId, record: RequestRecord) => {
+    setRecords((current) => new Map(current).set(sessionId, record));
   }, []);
 
   const setCompletion = useCallback(
@@ -81,10 +102,24 @@ export function useSessionCompletion(
       if (!session || session.completed === completed) return 'ignored';
 
       const payload = { sessionId, completed, expectedVersion: session.version };
+      const key = stableStringify(payload);
+      const existing = records.get(sessionId);
+      const previous =
+        existing?.status === 'failed' && existing.failure.operationKey === key
+          ? existing.failure
+          : null;
+      if (previous && retryAvailability(previous, Date.now(), online).status !== 'available') {
+        return 'blocked';
+      }
+
       const intent = resolveIntent(intents.current.get(sessionId) ?? null, payload, createId);
       intents.current.set(sessionId, intent);
       inFlight.current.add(sessionId);
-      setRequest(sessionId, { status: 'saving', requested: completed });
+      setRecord(sessionId, {
+        status: 'saving',
+        requested: completed,
+        attempt: previous ? previous.attempts + 1 : 1,
+      });
 
       try {
         const result = await mutateAsync({ ...payload, operationId: intent.operationId });
@@ -92,7 +127,7 @@ export function useSessionCompletion(
         queryClient.setQueryData<StudyPlan>(planQueryKey(planId), (current) =>
           current ? applyCompletion(current, result) : current,
         );
-        setRequest(sessionId, { status: 'saved', completed: result.session.completed });
+        setRecord(sessionId, { status: 'saved', completed: result.session.completed });
         setAnnouncement(
           `${session.title} marked ${result.session.completed ? 'complete' : 'incomplete'}.`,
         );
@@ -104,14 +139,37 @@ export function useSessionCompletion(
           await queryClient.invalidateQueries({ queryKey: planQueryKey(planId) });
         }
         const message = describeCompletionError(apiError);
-        setRequest(sessionId, { status: 'failed', requested: completed, message });
+        setRecord(sessionId, {
+          status: 'failed',
+          requested: completed,
+          message,
+          failure: recordFailure(previous, key, apiError, Date.now()),
+        });
         setAnnouncement(`${session.title}: ${message}`);
         return 'failed';
       } finally {
         inFlight.current.delete(sessionId);
       }
     },
-    [planId, queryClient, mutateAsync, createId, setRequest],
+    [planId, queryClient, records, online, mutateAsync, createId, setRecord],
+  );
+
+  const requests = useMemo(
+    () =>
+      new Map<SessionId, CompletionRequestState>(
+        [...records].map(([id, record]) => [
+          id,
+          record.status === 'failed'
+            ? {
+                status: 'failed',
+                requested: record.requested,
+                message: record.message,
+                availability: retryAvailability(record.failure, now, online),
+              }
+            : record,
+        ]),
+      ),
+    [records, now, online],
   );
 
   return { requests, announcement, setCompletion };

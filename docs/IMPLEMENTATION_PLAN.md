@@ -1,6 +1,6 @@
 # Implementation Plan — 10-Prompt Roadmap
 
-**Prompts 1–5 are complete and verified; Prompts 6–10 have not started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
+**Prompts 1–6 are complete and verified; Prompts 7–10 have not started.** Stages run strictly in order; each begins by re-reading the PDF sections it covers and inspecting existing code. Requirement and state IDs refer to [ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md) and [STATE_MATRIX.md](STATE_MATRIX.md).
 
 Git is handled manually by the owner after each stage. The assistant never stages, commits or pushes.
 
@@ -12,7 +12,7 @@ Git is handled manually by the owner after each stage. The assistant never stage
 | 3 | Core functionality and validation | R-CTRL-*, R-VAL-*, SM-01..04 | COMPLETED 27 Nov 2026 (verified) |
 | 4 | Typed mock API and plan generation | R-API-*, R-PLAN-*, R-SCOPE-*, SM-05..07 | COMPLETED 27 Nov 2026 (verified) |
 | 5 | Session management and progress | R-COMP-*, R-PROG-*, SM-08 | COMPLETED 27 Nov 2026 (verified) |
-| 6 | Error handling and retry/recovery | SM-09..12, R-SM-02 | NOT STARTED |
+| 6 | Error handling and retry/recovery | SM-09..12, R-SM-02 | COMPLETED 27 Nov 2026 (verified) |
 | 7 | Concurrency, response validation, persistence | SM-13..15, R-API-06..07 | NOT STARTED |
 | 8 | Responsive design and accessibility | R-RESP-01, R-A11Y-* | NOT STARTED |
 | 9 | Automated testing and verification | R-TEST-* | NOT STARTED |
@@ -86,6 +86,16 @@ Git is handled manually by the owner after each stage. The assistant never stage
 - **Requirements:** R-COMP-04..05, R-PLAN-06, R-SM-02, R-CTRL-06.
 - **Acceptance:** previous confirmed plan always retained on failure; Retry bounded and documented; no rapid requests on 429.
 - **Verification:** C-GEN-04..06, C-GEN-09, C-COMP-04, U-RETRY-*.
+
+- **Result (27 Nov 2026):**
+  - **Recovery:** pure retry policy (classification, ≤3 retries per logical operation, Retry-After deadline, offline wait). Generation `retry`/`startFresh`/`blockReasonFor`; per-session completion retry; restore retry. `PlanRecoveryPanel` + `RecoveryActions` + `RetryCountdown`; rewritten error copy. New `unavailableOnce` scenario.
+  - **UI refinement** (DESIGN_SYSTEM §8): session rows instead of cards, compact header/intro/progress, lighter configuration panel and states, restrained transitions.
+  - **Checks:** `typecheck`, `lint`, `build` and `format:check` exit 0; `npm test` 26 files / **267 passed**.
+  - **Browser (dev):** 503 → 3/2/1 retries left → stop with Generate blocked and the plan unchanged; 429 countdown sampled 10 → 1 s with Retry and Generate disabled, then enabled; timeout after 8 s with Retry; offline (with `navigator.onLine` overridden) → "Waiting for connection…" → Retry after `online`; `unavailableOnce` → "Retrying (retry 1 of 3)…" → plan; failed completion → totals unchanged → "Try again" → 1 of 9.
+  - **Layout:** 1440/768/390 with no overflow and 44 px mobile targets. The reduced-motion rule is present in the served CSS.
+  - **Console:** a clean reload through all flows gave no errors; earlier hook-order errors came from hot-reload during editing.
+  - **Production preview:** no dev tools, no console errors.
+  - **Not done:** late responses, reconciliation and draft persistence are Prompt 7.
 
 ## Prompt 7 — Advanced concurrency, response validation and persistence
 

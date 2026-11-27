@@ -1,6 +1,6 @@
 # Technical Architecture
 
-**Status:** Toolchain and folders `VERIFIED` (Prompt 1). UI components `IMPLEMENTED` (Prompt 2, §3). Form state and validation `IMPLEMENTED + TESTED` (Prompt 3, §15). **Typed mock API, runtime validation, generator, scenarios, idempotency, persistence and server state `IMPLEMENTED + TESTED` (Prompt 4, §16). Session completion and derived progress `IMPLEMENTED + TESTED` (Prompt 5, §17).** §4–§10 below are the original proposals: where they differ from §16, §16 is what was built. Retry/recovery UI (P6) and late-response/reconciliation/draft persistence (P7) are `NOT IMPLEMENTED`.
+**Status:** Toolchain and folders `VERIFIED` (Prompt 1). UI components `IMPLEMENTED` (Prompt 2, §3). Form state and validation `IMPLEMENTED + TESTED` (Prompt 3, §15). **Typed mock API, runtime validation, generator, scenarios, idempotency, persistence and server state `IMPLEMENTED + TESTED` (Prompt 4, §16). Session completion and derived progress `IMPLEMENTED + TESTED` (Prompt 5, §17). Error classification, bounded retry and Retry-After `IMPLEMENTED + TESTED` (Prompt 6, §18).** §4–§10 below are the original proposals: where they differ from §16, §16 is what was built. Late-response protection, reconciliation and draft persistence (P7) are `NOT IMPLEMENTED`.
 
 ## 1. Architectural goals
 
@@ -454,3 +454,40 @@ All figures come from the confirmed plan's `sessions` (de-duplicated by id):
 ### 17.4 Dev scenario
 
 `completionFails` (target `completion`) makes every `PATCH /sessions/:id/completion` return 503 while generation stays normal (`ScenarioConfig.target`, D-36 updated).
+
+## 18. Error handling and bounded recovery — `IMPLEMENTED + TESTED` (Prompt 6, 27 Nov 2026)
+
+### 18.1 Classification (`features/planner/services/retryPolicy.ts`)
+
+| `ApiError.kind` | Recovery | UI |
+|---|---|---|
+| `timeout`, `unavailable` (503), `unknown` | `retry` | Retry + "N of 3 retries left" |
+| `offline` | `retryWhenOnline` | Retry, or disabled "Waiting for connection…" while `navigator.onLine` is false |
+| `rateLimited` (429) | `retryAfter` | Disabled "Retry in N s" countdown until `Retry-After` passes |
+| `conflict` (409) | `reconcile` | Generation: "Send as a new request" (new operation id). Completion `versionMismatch`: plan refetched (§17) |
+| `invalidResponse`, `infeasiblePlan`, `notFound`, `aborted` | `none` | Explanation and next step; no Retry button |
+
+`recordFailure(previous, operationKey, error, now)` counts sends per logical operation (key = `stableStringify(payload)`) and sets `notBefore` for 429. `retryAvailability(failure, now, online)` → `available {retriesLeft}` / `waiting {until}` / `offline` / `exhausted` / `notRetryable`. Pure and unit-tested.
+
+### 18.2 Generation (`useStudyPlan`)
+
+* `generate(input)` (Generate plan) and `retry()` share one `send`: an in-flight ref guard; a refusal while a 429 deadline is active or when the same payload has used its retries (even from a direct form submit); operation-id reuse through `resolveIntent`; confirmed plan untouched on failure.
+* `retry()` re-sends `failure.input`, the original validated request, not the current form.
+* `startFresh()` (409 only) clears the intent so the re-send gets a new operation id.
+* `blockReasonFor(validInput)` feeds the Generate button's disabled reason ("…generate again in N s" / "…stopped retrying").
+* Restore failures (`getPlan` on load) use the same policy through `planQuery.refetch()`.
+* `useNow(deadline)` re-renders every 250 ms only while a deadline is pending. Timers are cleared on unmount.
+
+### 18.3 Completion (`useSessionCompletion`)
+
+The same policy per session: the failed record keeps a `FailureRecord`, and `setCompletion` refuses the same change when exhausted or waiting. The row's button becomes "Try again" (aria-label "Try again: mark complete: …") or "Try again in N s". Other sessions are unaffected.
+
+### 18.4 Presentation
+
+* `PlanRecoveryPanel` (one panel per failure: title, cause, safety line) + `RecoveryActions` (retry/countdown/offline/exhausted/not-retryable/new request).
+* `RetryCountdown` uses `role="timer"` (not announced every second). A polite live region announces only "Retry will be available after a short wait" and "Retry is available."
+* Error copy (`apiErrorCopy.ts`, `completionErrorCopy.ts`) has no codes or internals.
+
+### 18.5 Dev scenarios added
+
+`unavailableOnce` (first send of each operation id → 503, the retry succeeds). `RETRY_AFTER_SECONDS` and the client timeout are injectable (tests use 1 s and 40 ms).

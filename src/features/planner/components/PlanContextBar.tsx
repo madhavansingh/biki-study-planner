@@ -1,6 +1,3 @@
-import { BookOpen, CalendarDays, Clock, RefreshCcw } from 'lucide-react';
-import type { ReactNode } from 'react';
-
 import { formatDuration, formatLongDate } from '@/lib/format';
 
 import type { PlannerInput } from '../types/planner';
@@ -9,40 +6,22 @@ interface PlanContextBarProps {
   readonly input: PlannerInput;
 }
 
-/** The settings a plan was built from (SM-06 "selected context"). */
+/** The settings a plan was built from (SM-06 "selected context"), as one quiet line. */
 export function PlanContextBar({ input }: PlanContextBarProps) {
+  const items: readonly [string, string][] = [
+    ['Exam', formatLongDate(input.examDate)],
+    ['Daily time', formatDuration(input.dailyMinutes)],
+    ['Subjects', input.subjects.join(', ')],
+    ['Adjust when behind', input.adjustWhenBehind ? 'On' : 'Off'],
+  ];
   return (
-    <dl className="flex flex-wrap gap-2">
-      <ContextItem icon={<CalendarDays className="size-4" />} term="Exam">
-        {formatLongDate(input.examDate)}
-      </ContextItem>
-      <ContextItem icon={<Clock className="size-4" />} term="Daily time">
-        {formatDuration(input.dailyMinutes)}
-      </ContextItem>
-      <ContextItem icon={<BookOpen className="size-4" />} term="Subjects">
-        {input.subjects.join(', ')}
-      </ContextItem>
-      <ContextItem icon={<RefreshCcw className="size-4" />} term="Adjust when behind">
-        {input.adjustWhenBehind ? 'On' : 'Off'}
-      </ContextItem>
+    <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+      {items.map(([term, value]) => (
+        <div key={term} className="flex min-w-0 gap-1.5">
+          <dt className="text-muted">{term}</dt>
+          <dd className="font-semibold text-ink">{value}</dd>
+        </div>
+      ))}
     </dl>
-  );
-}
-
-interface ContextItemProps {
-  readonly icon: ReactNode;
-  readonly term: string;
-  readonly children: ReactNode;
-}
-
-function ContextItem({ icon, term, children }: ContextItemProps) {
-  return (
-    <div className="flex max-w-full min-w-0 items-start gap-1.5 rounded-xl border border-border bg-off-white px-3 py-1.5 text-sm">
-      <span aria-hidden="true" className="mt-0.5 text-muted">
-        {icon}
-      </span>
-      <dt className="shrink-0 text-muted">{term}:</dt>
-      <dd className="min-w-0 font-semibold text-ink">{children}</dd>
-    </div>
   );
 }

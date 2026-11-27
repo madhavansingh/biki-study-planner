@@ -18,10 +18,13 @@ export function ProgressBar({ value, label, tone = 'blue' }: ProgressBarProps) {
       aria-valuemax={100}
       aria-valuenow={clamped}
       aria-valuetext={`${String(clamped)}%`}
-      className="h-2.5 w-full overflow-hidden rounded-full bg-track"
+      className="h-2 w-full overflow-hidden rounded-full bg-track"
     >
       <div
-        className={cn('h-full rounded-full', tone === 'green' ? 'bg-green' : 'bg-blue')}
+        className={cn(
+          'h-full rounded-full transition-[width] duration-200 ease-out',
+          tone === 'green' ? 'bg-green' : 'bg-blue',
+        )}
         style={{ width: `${String(clamped)}%` }}
       />
     </div>

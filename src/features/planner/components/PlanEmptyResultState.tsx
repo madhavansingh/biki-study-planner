@@ -1,36 +1,33 @@
 import { CalendarX } from 'lucide-react';
 
-import { IconTile } from '@/components/ui/IconTile';
-import { StatePanel } from '@/components/ui/StatePanel';
-
 interface PlanEmptyResultStateProps {
   readonly note: string;
   readonly hasPreviousPlan: boolean;
 }
 
 /**
- * Successful response with zero sessions (SM-07). Explains the outcome without success styling
- * and without inventing sessions; a previous confirmed plan is kept (DECISIONS D-15).
+ * Successful response with zero sessions (SM-07): a neutral status, not success and not an error.
+ * A previous confirmed plan stays in place (DECISIONS D-15).
  */
 export function PlanEmptyResultState({ note, hasPreviousPlan }: PlanEmptyResultStateProps) {
   return (
-    <StatePanel
+    <div
       role="status"
-      title="No sessions could be scheduled"
-      icon={
-        <IconTile className="bg-white text-muted">
-          <CalendarX className="size-5" />
-        </IconTile>
-      }
+      className="flex gap-3 rounded-xl border-l-4 border-control-border bg-off-white px-4 py-4 sm:px-5"
     >
-      <p>The planner answered, but returned no study sessions for these settings. {note}</p>
-      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-        <li>Choose an exam date further away to get more study days.</li>
-        <li>Check that your exam is not tomorrow: study days are the days before it.</li>
-      </ul>
-      {hasPreviousPlan ? (
-        <p className="mt-2 text-sm font-semibold">Your previous plan below is still in place.</p>
-      ) : null}
-    </StatePanel>
+      <CalendarX aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted" />
+      <div className="text-sm text-ink">
+        <p className="text-base font-bold">No sessions could be scheduled</p>
+        <p className="mt-1">
+          The planner answered, but returned no study sessions for these settings. {note}
+        </p>
+        <p className="mt-1 text-muted">
+          Study days are the days before your exam, so choose an exam date further away.
+        </p>
+        {hasPreviousPlan ? (
+          <p className="mt-1 font-semibold">Your previous plan below is still in place.</p>
+        ) : null}
+      </div>
+    </div>
   );
 }

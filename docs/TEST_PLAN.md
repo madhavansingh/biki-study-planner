@@ -209,3 +209,17 @@ New or changed in Prompt 5:
 **Strength check:** with the per-session in-flight guard removed, "ignores repeated clicks on a pending session" fails (2 requests). The guard was restored and the suite re-run.
 
 **Still NOT RUN / not written:** bounded retry and 429 countdown (Prompt 6); late responses, lost-response reconciliation, draft persistence (Prompt 7); E2E (Prompt 9); axe (Prompts 8–9); coverage (Prompt 9).
+
+### Run 2026-11-27, after Prompt 6: `npm test` → 26 files, **267 passed, 0 failed**
+
+Also run, all exit 0: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run format:check`.
+
+| File | Tests | Covers |
+|---|---|---|
+| `src/features/planner/services/retryPolicy.test.ts` | 16 | Classification of every error kind; attempt counting per operation; Retry-After deadline; bound of 3 (also while rate limited); offline wait; not-retryable |
+| `src/features/planner/components/PlannerWorkspace.recovery.test.tsx` | 14 | Retry: timeout offers retry; offline waits for `online`; 503 retry keeps the original payload and operation id; stop after 3 retries (4 calls; Generate and direct submit blocked; new settings allowed); duplicate retry click → 1 request; successful retry → one new plan, previous plan safe; malformed → no retry; conflict → new operation id; Retry by keyboard. 429: countdown (`role=timer`) visible, Retry and Generate disabled, no early request, enabled after, same id. Completion: retry reuses id and counts once; only the failed session; stop after 3 retries. Motion: looping animations carry `motion-reduce:animate-none` |
+| Updated | — | Completion, generation and card tests for the new copy and "Try again" labels |
+
+**Not testable in jsdom:** the global `prefers-reduced-motion` stylesheet rule (Vitest `css: false` empties CSS imports). Verified in the browser through the CSSOM instead (rule present).
+
+**Still NOT RUN / not written:** late responses, lost-response reconciliation, draft persistence (Prompt 7); E2E (Prompt 9); axe (Prompts 8–9); coverage (Prompt 9).

@@ -45,7 +45,7 @@ export function SubjectSelector({ id, selected, onToggle, error }: SubjectSelect
               />
               <span
                 className={cn(
-                  'flex h-11 items-center gap-2 rounded-full border pr-4 pl-3 text-sm font-bold text-ink transition-colors',
+                  'flex h-11 items-center gap-2 rounded-full border pr-4 pl-3 text-sm font-bold text-ink transition-colors duration-150',
                   'peer-focus-visible:focus-ring-peer',
                   isSelected
                     ? cn(appearance.surfaceClass, 'border-transparent')

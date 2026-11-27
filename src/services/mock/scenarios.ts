@@ -57,6 +57,15 @@ export const SCENARIOS: readonly ScenarioConfig[] = [
     target: 'generate',
   },
   {
+    id: 'unavailableOnce',
+    label: 'HTTP 503 once, then success',
+    description:
+      'The first send of each request fails with 503; a retry with the same operation id succeeds.',
+    stateMatrixRows: ['SM-10c', 'SM-10d'],
+    delayMs: NORMAL_DELAY_MS,
+    target: 'generate',
+  },
+  {
     id: 'rateLimited429',
     label: 'HTTP 429 + Retry-After: 10',
     description: 'Too many requests, retry after 10 seconds.',

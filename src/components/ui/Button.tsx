@@ -14,8 +14,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-blue text-white border border-blue hover:bg-blue-strong hover:border-blue-strong disabled:hover:bg-blue',
-  secondary: 'bg-white text-ink border border-control-border hover:bg-off-white',
+    'bg-blue text-white border border-blue hover:bg-blue-strong hover:border-blue-strong disabled:hover:bg-blue disabled:hover:border-blue',
+  secondary:
+    'bg-white text-ink border border-control-border hover:bg-off-white hover:border-ink/40 disabled:hover:bg-white disabled:hover:border-control-border',
   ghost: 'bg-transparent text-blue border border-transparent hover:bg-sky',
 };
 
@@ -39,7 +40,8 @@ export function Button({
     <button
       type={type}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-bold whitespace-nowrap transition-colors',
+        'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-bold whitespace-nowrap',
+        'transition-[background-color,border-color,color,transform] duration-150 ease-out active:translate-y-px disabled:active:translate-y-0',
         'disabled:cursor-not-allowed disabled:opacity-50',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],

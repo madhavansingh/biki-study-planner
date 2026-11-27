@@ -12,7 +12,7 @@ Source of truth: [`AIRMAN_AI_Frontend_Assessment.pdf`](../AIRMAN_AI_Frontend_Ass
 | `NOT IMPLEMENTED` | No code exists yet |
 | `VERIFIED` | Implemented and evidenced (command output, test, screenshot) |
 
-Implementation progress is tracked in [STATE_MATRIX.md](STATE_MATRIX.md) and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). As of Prompt 4 (27 Nov 2026): R-CTRL-01..08, R-VAL-01..07, R-SCOPE-01..06, R-API-01..07, R-PLAN-01..08, R-ARCH-02/05 and the validity half of R-COMP-01 are implemented and tested. As of Prompt 5, R-COMP-01..05, R-PROG-01..04 and R-ARCH-04 are also implemented and tested. Recovery UI, concurrency and draft persistence follow in Prompts 6–7.
+Implementation progress is tracked in [STATE_MATRIX.md](STATE_MATRIX.md) and [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). As of Prompt 4 (27 Nov 2026): R-CTRL-01..08, R-VAL-01..07, R-SCOPE-01..06, R-API-01..07, R-PLAN-01..08, R-ARCH-02/05 and the validity half of R-COMP-01 are implemented and tested. As of Prompt 5, R-COMP-01..05, R-PROG-01..04 and R-ARCH-04 are also implemented and tested. As of Prompt 6, R-SM-02 (documented retry bound), R-CTRL-06 (Retry) and SM-10/11 recovery are implemented and tested. Concurrency and draft persistence follow in Prompt 7.
 
 ---
 

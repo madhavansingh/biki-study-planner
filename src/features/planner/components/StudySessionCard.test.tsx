@@ -61,7 +61,7 @@ describe('StudySessionCard', () => {
         session={session}
         dayLabel="Tue 8 Dec"
         syncStatus="saving"
-        request={{ status: 'saving', requested: true }}
+        request={{ status: 'saving', requested: true, attempt: 1 }}
         onCompletedChange={vi.fn()}
       />,
     );
@@ -78,13 +78,18 @@ describe('StudySessionCard', () => {
         session={session}
         dayLabel="Tue 8 Dec"
         syncStatus="synced"
-        request={{ status: 'failed', requested: true, message: 'Not saved: unavailable.' }}
+        request={{
+          status: 'failed',
+          requested: true,
+          message: 'Not saved: unavailable.',
+          availability: { status: 'available', retriesLeft: 3 },
+        }}
         onCompletedChange={vi.fn()}
       />,
     );
     expect(screen.getByRole('alert')).toHaveTextContent('Not saved: unavailable.');
     expect(screen.getByText('Not done yet')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Mark complete:/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Try again: mark complete:/ })).toBeEnabled();
   });
 
   it('is disabled when no handler is connected', () => {

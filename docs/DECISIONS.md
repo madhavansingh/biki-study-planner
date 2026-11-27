@@ -45,6 +45,11 @@ Statuses: `APPROVED` (fixed by the assessment or the owner), `PROPOSED` (needs v
 | D-39 | 2026-11-27 | Completion control is an action button, not a checkbox | APPROVED (Prompt 5) |
 | D-40 | 2026-11-27 | Stale-version conflict refetches the plan | APPROVED (Prompt 5) |
 | D-41 | 2026-11-27 | Completion disabled while a new plan is generating | APPROVED (Prompt 5) |
+| D-42 | 2026-11-27 | Learner-initiated retries, max 3 per logical operation, no backoff timer | APPROVED (Prompt 6) |
+| D-43 | 2026-11-27 | The retry bound also blocks Generate for the same settings | APPROVED (Prompt 6) |
+| D-44 | 2026-11-27 | Malformed/infeasible responses are not offered a retry | APPROVED (Prompt 6) |
+| D-45 | 2026-11-27 | Sessions as rows in a day list; completion is a secondary action | APPROVED (Prompt 6) |
+| D-46 | 2026-11-27 | No avatar; soft shadows; compact heading | APPROVED (Prompt 6) |
 
 ---
 
@@ -189,3 +194,18 @@ A 409 `versionMismatch` means the confirmed plan in this tab is stale. The hook 
 
 ### D-41 No completion during generation — APPROVED
 While `generatePlan` is pending, the visible plan may be replaced, so completion buttons are disabled until the request settles.
+
+### D-42 Bounded, learner-initiated retries — APPROVED (supersedes the backoff proposal in TECHNICAL_ARCHITECTURE §8)
+Every retry is a deliberate click (or Enter); there are no background loops, so the learner always knows a request is happening. The bound is 3 retries per logical operation (same payload, same operation id), and the count resets for a new operation. No backoff timer is added for 503/timeout: the learner paces retries and the bound limits load. 429 is the exception, where the server's `Retry-After` is enforced with a countdown.
+
+### D-43 The bound covers Generate too — APPROVED
+Otherwise pressing Generate plan with the same settings would bypass the bound. After 4 failed sends of identical settings, Generate is disabled with a reason; changing any setting is a new operation. The block lasts for the page session (a reload resets it), which is the "try again later" path.
+
+### D-44 No retry for malformed or infeasible responses — APPROVED
+Re-sending an identical request to a backend that just returned an unusable plan is unlikely to help, so the panel explains that and points to Generate later or adjusting settings. The bound still applies if the learner re-sends the same settings.
+
+### D-45 Session rows — APPROVED
+A card per session produced 9–12 heavy cards each with a solid green button, competing with Generate plan. Rows in one list per day make the week scannable (when · what · done?) and halve mobile height. Completion became a secondary outline button; the confirmed status remains text plus icon (D-39).
+
+### D-46 Visual restraint — APPROVED
+Removed the initials avatar (fake identity) and swapped the large reference shadow for the soft one on workspace cards. The heading is now product-scale and the progress block compact. BIKI identity stays: cream surfaces, Inter heavy headings with a blue phrase, blue primary action, subject tints.

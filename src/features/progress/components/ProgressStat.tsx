@@ -4,12 +4,12 @@ interface ProgressStatProps {
   readonly unit?: string | undefined;
 }
 
-/** One figure in the progress summary. */
+/** One figure in the progress summary: muted label above a bold tabular value. */
 export function ProgressStat({ label, value, unit }: ProgressStatProps) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl bg-off-white px-3.5 py-3">
+    <div className="flex flex-col gap-0.5 sm:pl-4 sm:first:pl-0">
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="text-xl font-extrabold tracking-tight text-ink tabular-nums">
+      <dd className="text-lg font-bold tracking-tight text-ink tabular-nums">
         {value}
         {unit ? <span className="ml-1 text-sm font-semibold text-muted">{unit}</span> : null}
       </dd>

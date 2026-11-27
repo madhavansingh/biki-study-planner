@@ -2,7 +2,7 @@
 
 Engineering documentation for the AIRMAN AI Frontend Engineering Assessment. The original brief, [`AIRMAN_AI_Frontend_Assessment.pdf`](../AIRMAN_AI_Frontend_Assessment.pdf) (7 pages), is the source of truth. Where it conflicts with these docs, the PDF wins.
 
-**Current phase:** Prompt 5 complete (27 Nov 2026): validated form → typed mock API → validated plan → confirmed, reversible session completion with derived progress. Failure recovery UI starts in Prompt 6.
+**Current phase:** Prompt 6 complete (27 Nov 2026): bounded, Retry-After-aware recovery for generation and completion, plus a refined product UI. Concurrency and draft persistence start in Prompt 7.
 
 | Document | Purpose |
 |---|---|

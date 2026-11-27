@@ -34,6 +34,8 @@ export interface MockServerOptions {
   readonly initialState: MockServerState;
   /** The backend's "today" (injected demo date). */
   readonly today: IsoDate;
+  /** Retry-After value for 429 scenarios (tests shorten it). */
+  readonly retryAfterSeconds?: number;
 }
 
 export interface MockServerSnapshot {
@@ -61,8 +63,15 @@ const json = (
 const errorResponse = (status: number, code: string, extra: Record<string, unknown> = {}) =>
   json(status, { error: { code, ...extra } });
 
-export function createMockServer({ storage, initialState, today }: MockServerOptions): MockServer {
+export function createMockServer({
+  storage,
+  initialState,
+  today,
+  retryAfterSeconds = RETRY_AFTER_SECONDS,
+}: MockServerOptions): MockServer {
   let state = initialState;
+  /** Operation ids that already received their one simulated 503 (`unavailableOnce`). */
+  const failedOnce = new Set<string>();
   let snapshot = toSnapshot(state);
   const listeners = new Set<() => void>();
 
@@ -103,13 +112,17 @@ export function createMockServer({ storage, initialState, today }: MockServerOpt
       return json(
         429,
         { error: { code: 'rateLimited' } },
-        { 'Retry-After': String(RETRY_AFTER_SECONDS) },
+        { 'Retry-After': String(retryAfterSeconds) },
       );
     }
     const body = generateBodySchema.safeParse(request.body);
     if (!body.success) return errorResponse(400, 'badRequest');
 
     const { input, operationId } = body.data;
+    if (scenario === 'unavailableOnce' && !failedOnce.has(operationId)) {
+      failedOnce.add(operationId);
+      return errorResponse(503, 'unavailable');
+    }
     const key = `generate:${operationId}`;
     const payloadKey = stableStringify({ input });
     const existing = checkOperation(key, payloadKey);

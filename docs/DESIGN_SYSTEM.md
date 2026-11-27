@@ -1,6 +1,6 @@
 # Design System — BIKI Study Planner
 
-**Status:** implemented in Prompt 2 (27 Nov 2026) and verified in the browser at 1440, 768 and 390px. Requirements: R-VIS-01..09, R-RESP-01..05, R-A11Y-01..07 ([ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md)).
+**Status:** implemented in Prompt 2 and refined in Prompt 6 (27 Nov 2026, §8). Verified in the browser at 1440, 768 and 390px after each. Requirements: R-VIS-01..09, R-RESP-01..05, R-A11Y-01..07 ([ASSESSMENT_REQUIREMENTS.md](ASSESSMENT_REQUIREMENTS.md)).
 
 - What was inspected and why each choice was made: [DESIGN_REFERENCE.md](DESIGN_REFERENCE.md).
 - Source of truth for token values: [`src/styles/index.css`](../src/styles/index.css) (`@theme`). Components use Tailwind utilities generated from these tokens; no ad-hoc hex values in components.
@@ -81,9 +81,9 @@ Minimum information text is **14px**. 12px is used only for uppercase eyebrows (
 | Compact controls | 36px (`h-9`): presets, completion pill. 28px (`h-7`): badges |
 | Icon sizes | 20px in tiles/controls, 16px inline with text, 8px gap |
 | Radius | `rounded-lg` 8px buttons · `rounded-control` 10px inputs · `rounded-xl` 12px tiles · `rounded-2xl` 16px session cards and panels · `rounded-card` 22px cards · `rounded-full` pills/switch |
-| Elevation | `shadow-card` (`0 25px 65px rgb(29 36 41 / .095)`, reference) on the three main cards only; nested surfaces use borders |
+| Elevation | Prompt 6: workspace cards use `shadow-soft` (`0 10px 30px rgb(36 59 81 / .06)`); the reference `shadow-card` is kept as a token but no longer used, because three heavy shadows side by side felt like a dashboard template. Nested surfaces use borders only |
 | Focus | Global `:focus-visible` = 2px solid blue, 2px offset. Visually hidden inputs use `peer-focus-visible:focus-ring-peer` on their visible proxy |
-| Motion | Only spinner and skeleton pulse; disabled under `prefers-reduced-motion` |
+| Motion | 150 ms colour/border/transform on buttons, chips and switch; `active:translate-y-px` press feedback; 200 ms on row completion background, progress width and plan dimming; spinner and skeleton pulse. All disabled under `prefers-reduced-motion` (global rule verified in the served CSS; looping animations also carry `motion-reduce:animate-none`) |
 
 ## 4. Breakpoints and responsive layout
 
@@ -106,17 +106,16 @@ The configuration column is **not** sticky: at ~870px tall it is taller than com
 | `Button` | `components/ui` | `primary` / `secondary` / `ghost`; `md` 44px / `sm` 36px; `type="button"` by default |
 | `Card` | `components/ui` | Renders `div` / `section` / `aside`; optional elevation |
 | `Badge` | `components/ui` | Tones neutral / info / success / warning / danger; always has text |
-| `IconTile` | `components/ui` | 40 or 48px rounded square; `aria-hidden` |
 | `Field`, `FieldError`, `fieldDescribedBy` | `components/ui` | Label + hint + error; ids wired to `aria-describedby` |
 | `Switch` | `components/ui` | `button role="switch" aria-checked` with labelledby/describedby |
 | `Spinner`, `Skeleton` | `components/ui` | Decorative; paired with text or a live region |
-| `StatePanel` | `components/ui` | Shared layout for empty, error and notice states |
+| `RetryCountdown` | `components/ui` | `role=timer` seconds remaining (Prompt 6) |
 | `AppHeader`, `BikiWordmark`, `WorkspaceLayout` | `components/layout` | Shell and three-area grid |
 | `ConfigurationPanel`, `ExamDateField`, `DailyTimeSelector`, `SubjectSelector`, `ReplanningToggle` | `features/planner/components` | Controlled and presentational |
-| `StudyPlanSection`, `DayGroup`, `StudySessionCard`, `SessionCompletionControl`, `SubjectLabel`, `PlanContextBar` | `features/planner/components` | Plan rendering |
-| `PlanEmptyState`, `PlanLoadingState`, `PlanErrorState`, `PlanEmptyResultState`, `DesignPreviewNotice` | `features/planner/components` | Plan-area states |
+| `StudyPlanSection`, `DayGroup`, `StudySessionCard` (row), `SessionCompletionControl`, `PlanContextBar` | `features/planner/components` | Plan rendering |
+| `PlanEmptyState`, `PlanLoadingState`, `PlanRecoveryPanel` + `RecoveryActions`, `PlanEmptyResultState` | `features/planner/components` | Plan-area states |
 | `ProgressSummary`, `ProgressStat`, `ProgressBar` | `features/progress/components` | Summary states |
-| `DevPreviewPanel`, `DevPreviewWorkspace` | `dev/` | Development-only UI-state preview |
+| `DevToolsPanel` | `dev/` | Development-only mock-API scenario selector |
 
 No dialog exists yet. The assessment makes a drawer/modal optional (p.1), and no secondary action needs one so far. If one is added (Prompt 8), it must have a name, focus management and focus return (R-A11Y-05).
 
@@ -133,7 +132,28 @@ No dialog exists yet. The assessment makes a drawer/modal optional (p.1), and no
 
 There is one solid blue button on screen: **Generate plan**. It sits at the end of the form, which is where the learner finishes their choices, and is full width at every breakpoint so it reads as the conclusion of the configuration card. Retry is a secondary (white) button inside the error panel, next to the explanation. Per-session completion is a checkbox pill, not a button, so it never competes with Generate. The empty-state "Start with your exam date" is secondary: it only moves focus to the first field.
 
-## 8. Pending
+## 8. Prompt 6 refinement (27 Nov 2026)
+
+Reviewed in the browser before changing anything. Screenshots taken in Claude's built-in browser (stored outside the repo):
+
+* **Before:** desktop `/Users/maddy/.claude/projects/-Users-maddy-Projects-biki-study-planner/99ccbf07-ed9d-4fc7-9d87-693ebe4be05c/tool-results/mcp-Claude_Browser-blob-1795786355911-faiv5p.jpg`, plan area `…-1795786361926-q1sg0b.jpg`, mobile `…-1795786362489-pp7r76.jpg`
+* **After:** desktop `…-1795786922660-svd58l.jpg`, failure row `…-1795787037340-kdeks2.jpg`, 429 panel `…-1795786947128-kaol0e.jpg`, tablet `…-1795787042707-0fz4ry.jpg`, mobile `…-1795787062822-utqms1.jpg`
+
+| Finding (before) | Change |
+|---|---|
+| Every session a tall card with a solid green button: 9 competing "primary" buttons; ~380 px per session on mobile | Sessions are **rows in one bordered list per day** (time · subject tile + title/subject/objective · status + action). Completion is a secondary outline button, so Generate plan is again the only solid primary. Rows are ~230 px on mobile, with status and action on one line |
+| Header with a fake initials avatar, 72 px tall | 56 px header: wordmark, "Study Planner", learner context as plain text (no avatar) |
+| Hero-scale heading, chips for "Today"/"IST" | 26–30 px heading (same weight and tracking, one blue phrase); "Today is … · Times in IST" as one quiet line |
+| Config card: icon tile header, switch in a filled box, summary in a nested card | Text-only header; switch row separated by a hairline; summary in a light off-white block with tighter rows |
+| Progress: big percentage beside four tinted tiles | Compact: percentage + full-width bar, then four plain figures with hairline dividers, ordered Completed → Remaining → Planned → Sessions |
+| Plan header: four context chips + boxed note + helper sentence | One line of label/value pairs, a schedule badge beside the title, the note as muted text |
+| Empty state: icon tile, three boxed steps | Heading, one sentence, a numbered list, one secondary action |
+| Error box: full red panel | One restrained panel per failure (tinted strip with coloured left edge; amber for waits/offline), with cause, safety line and recovery controls |
+| Loading skeleton of two-column cards | Skeleton rows matching the new list |
+
+Type scale after refinement: page title 26/30 px, card titles 18 px (`text-lg`), day headings 15 px, session titles 15 px, body/meta 14 px, figures 18–24 px. Control heights unchanged (44 px; 36 px compact from 640 px).
+
+## 9. Pending
 
 - Annotated reference-to-implementation comparisons (R-DES-01): Prompt 10, using fresh captures.
 - Formal axe scan: Prompt 8/9. Contrast verified by calculation, and spot-checked visually in the browser.

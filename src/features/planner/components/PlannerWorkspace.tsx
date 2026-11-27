@@ -46,9 +46,13 @@ export function PlannerWorkspace() {
           onSubjectToggle={form.toggleSubject}
           onReplanningChange={form.setAdjustWhenBehind}
           onFieldBlur={form.touchField}
-          canGenerate={form.isValid && !form.isSubmitting}
+          canGenerate={
+            form.isValid && !form.isSubmitting && studyPlan.blockReasonFor(form.validInput) === null
+          }
           isSubmitting={form.isSubmitting}
-          generateBlocker={describeGenerateBlockers(form.errors)}
+          generateBlocker={
+            describeGenerateBlockers(form.errors) ?? studyPlan.blockReasonFor(form.validInput)
+          }
           onSubmit={() => {
             void form.submit();
           }}
@@ -66,6 +70,12 @@ export function PlannerWorkspace() {
             plan: studyPlan.plan ? toPlanDisplay(studyPlan.plan, completion.requests) : null,
           }}
           onStart={focusFirstField}
+          onRetry={() => {
+            void studyPlan.retry();
+          }}
+          onStartFresh={() => {
+            void studyPlan.startFresh();
+          }}
           onSessionCompletedChange={(sessionId, completed) => {
             void completion.setCompletion(sessionId, completed);
           }}

@@ -15,6 +15,10 @@ interface Options {
   readonly storage?: KeyValueStorage;
   /** Delay per scenario in ms; default 0 (timeout scenario never answers). */
   readonly delayMs?: number;
+  /** Client timeout in ms (default 8000). */
+  readonly timeoutMs?: number;
+  /** Retry-After seconds for 429 scenarios (default 10). */
+  readonly retryAfterSeconds?: number;
 }
 
 /**
@@ -28,6 +32,10 @@ export function renderWithProviders(ui: ReactElement, options: Options = {}) {
     today: demoDate,
     scenariosEnabled: true,
     delayFor: (scenario) => (scenario === 'timeout' ? null : (options.delayMs ?? 0)),
+    ...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
+    ...(options.retryAfterSeconds !== undefined
+      ? { retryAfterSeconds: options.retryAfterSeconds }
+      : {}),
   });
   backend.scenarios.set(options.scenario ?? 'normal');
   const user = userEvent.setup();

@@ -86,7 +86,7 @@ describe('generating a plan through the API', () => {
   });
 
   it.each<[ScenarioId, RegExp]>([
-    ['malformed200', /invalid plan and did not use it/],
+    ['malformed200', /unusable plan/],
     ['overCapacity', /broke the planning rules/],
     ['unavailable503', /temporarily unavailable/],
     ['offline', /appear to be offline/],
@@ -131,7 +131,7 @@ describe('generating a plan through the API', () => {
     window.localStorage.setItem(CONFIRMED_PLAN_STORAGE_KEY, 'plan_0042');
     renderWithProviders(<PlannerWorkspace />);
     expect(
-      await within(planArea()).findByText('We could not load your saved plan'),
+      await within(planArea()).findByText('Your saved plan is no longer available'),
     ).toBeInTheDocument();
     expect(within(progress()).getByText('Unavailable')).toBeInTheDocument();
   });

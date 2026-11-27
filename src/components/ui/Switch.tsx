@@ -33,7 +33,7 @@ export function Switch({
         onCheckedChange(!checked);
       }}
       className={cn(
-        'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors',
+        'relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150',
         'disabled:cursor-not-allowed disabled:opacity-50',
         checked ? 'border-blue bg-blue' : 'border-control-border bg-track',
       )}
@@ -41,7 +41,7 @@ export function Switch({
       <span
         aria-hidden="true"
         className={cn(
-          'inline-block size-5 rounded-full bg-white shadow-sm transition-transform',
+          'inline-block size-5 rounded-full bg-white shadow-sm transition-transform duration-150 ease-out',
           checked ? 'translate-x-6' : 'translate-x-1',
         )}
       />

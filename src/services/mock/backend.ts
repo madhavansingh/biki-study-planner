@@ -19,6 +19,7 @@ export interface MockBackendOptions {
   /** Allow non-normal scenarios (development builds only). */
   readonly scenariosEnabled: boolean;
   readonly timeoutMs?: number;
+  readonly retryAfterSeconds?: number;
   readonly delayFor?: (scenario: ScenarioId) => number | null;
 }
 
@@ -37,6 +38,9 @@ export function createMockBackend(options: MockBackendOptions): MockBackend {
     storage: options.storage,
     initialState: loadOutcome.state,
     today: options.today,
+    ...(options.retryAfterSeconds !== undefined
+      ? { retryAfterSeconds: options.retryAfterSeconds }
+      : {}),
   });
   const scenarios = createScenarioStore(options.storage, options.scenariosEnabled);
   const transport = createMockTransport({

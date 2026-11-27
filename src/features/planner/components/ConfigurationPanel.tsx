@@ -1,9 +1,8 @@
-import { CalendarRange, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { IconTile } from '@/components/ui/IconTile';
 import { Spinner } from '@/components/ui/Spinner';
 
 import { CONFIGURATION_FIELD_IDS } from '../fieldIds';
@@ -62,16 +61,11 @@ export function ConfigurationPanel({
 
   return (
     <Card as="section" aria-labelledby="configuration-title" className="p-5 sm:p-6">
-      <div className="flex items-center gap-3">
-        <IconTile>
-          <CalendarRange className="size-5" />
-        </IconTile>
-        <div>
-          <h2 id="configuration-title" className="text-lg font-bold tracking-tight text-ink">
-            Build your study week
-          </h2>
-          <p className="text-sm text-muted">All fields are required.</p>
-        </div>
+      <div>
+        <h2 id="configuration-title" className="text-lg font-bold tracking-tight text-ink">
+          Build your study week
+        </h2>
+        <p className="mt-0.5 text-sm text-muted">All fields are required.</p>
       </div>
 
       <form
@@ -80,9 +74,9 @@ export function ConfigurationPanel({
           event.preventDefault();
           onSubmit();
         }}
-        className="mt-6 flex flex-col gap-6"
+        className="mt-5 flex flex-col gap-5"
       >
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1">
           <ExamDateField
             id={CONFIGURATION_FIELD_IDS.examDate}
             value={draft.examDate}
@@ -116,7 +110,7 @@ export function ConfigurationPanel({
           onCheckedChange={onReplanningChange}
         />
         <SelectionSummary draft={draft} errors={allErrors} />
-        <div className="flex flex-col gap-3 border-t border-border pt-5">
+        <div className="flex flex-col gap-2.5">
           <Button
             type="submit"
             fullWidth
@@ -133,7 +127,7 @@ export function ConfigurationPanel({
             Generate plan
           </Button>
           {reason ? (
-            <p id={REASON_ID} className="text-center text-sm text-muted">
+            <p id={REASON_ID} className="text-sm text-muted">
               {reason}
             </p>
           ) : null}

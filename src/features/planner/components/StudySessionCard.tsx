@@ -1,14 +1,13 @@
-import { CircleCheck, CircleDashed, Clock, RotateCcw, TriangleAlert } from 'lucide-react';
+import { CircleCheck, CircleDashed, RotateCcw, TriangleAlert } from 'lucide-react';
 
-import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/cn';
 import { formatDuration, formatTime, formatTimeRange } from '@/lib/format';
 
+import { MAX_RETRIES } from '../services/retryPolicy';
 import { SUBJECT_APPEARANCE } from '../subjects';
 import type { SessionSyncStatus, StudySession } from '../types/planner';
 import type { CompletionRequestState } from '../types/view';
 import { SessionCompletionControl } from './SessionCompletionControl';
-import { SubjectLabel } from './SubjectLabel';
 
 interface StudySessionCardProps {
   readonly session: StudySession;
@@ -21,8 +20,9 @@ interface StudySessionCardProps {
 const IDLE: CompletionRequestState = { status: 'idle' };
 
 /**
- * One session from the confirmed plan. Status shows the *confirmed* completion; a pending or
- * failed request is shown beside it but never changes it (R-COMP-04/05). Times are IST.
+ * One session as a row in its day's list: when (IST) · what · status + action. The status shows
+ * the *confirmed* completion; a pending or failed request is shown beside it but never changes it
+ * (R-COMP-04/05).
  */
 export function StudySessionCard({
   session,
@@ -32,71 +32,111 @@ export function StudySessionCard({
   onCompletedChange,
 }: StudySessionCardProps) {
   const appearance = SUBJECT_APPEARANCE[session.subject];
+  const Icon = appearance.icon;
   const description = `${session.title}, ${session.subject}, ${dayLabel}, ${formatTime(session.startsAt)}`;
   const saving = request.status === 'saving' || syncStatus === 'saving';
+  const effectiveRequest: CompletionRequestState =
+    saving && request.status !== 'saving'
+      ? { status: 'saving', requested: !session.completed, attempt: 1 }
+      : request;
 
   return (
     <article
       aria-label={description}
       aria-busy={saving || undefined}
       className={cn(
-        'relative flex h-full flex-col gap-3 overflow-hidden rounded-2xl border p-4 pl-5',
-        session.completed ? 'border-green/30 bg-mint/60' : 'border-border bg-white',
+        'grid gap-x-5 gap-y-3 px-4 py-4 transition-colors duration-200 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-start sm:px-5',
+        session.completed && 'bg-mint/50',
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn('absolute inset-y-0 left-0 w-1.5', appearance.accentClass)}
-      />
-      <div className="flex items-start justify-between gap-3">
-        <SubjectLabel subject={session.subject} title={session.title} />
-        <span className="shrink-0 pt-0.5 text-sm font-semibold text-muted tabular-nums">
-          {formatDuration(session.durationMinutes)}
-        </span>
-      </div>
-      <p className="flex items-center gap-2 text-sm text-muted">
-        <Clock aria-hidden="true" className="size-4 shrink-0" />
-        <span className="tabular-nums">
+      <div className="flex items-baseline gap-2 sm:flex-col sm:gap-0.5">
+        <p className="text-sm font-semibold text-ink tabular-nums">
           {formatTimeRange(session.startsAt, session.durationMinutes)}
-        </span>
-        <span className="sr-only">India Standard Time</span>
-      </p>
-      <p className="text-sm text-muted">{session.objective}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        {session.completed ? (
-          <Badge tone="success" icon={<CircleCheck aria-hidden="true" className="size-4" />}>
-            Completed
-          </Badge>
-        ) : (
-          <Badge icon={<CircleDashed aria-hidden="true" className="size-4" />}>Not done yet</Badge>
-        )}
-        {session.kind === 'catchUp' ? (
-          <Badge tone="info" icon={<RotateCcw aria-hidden="true" className="size-3.5" />}>
-            Catch-up slot
-          </Badge>
-        ) : null}
-        {syncStatus === 'unsynced' ? <Badge tone="warning">Not saved</Badge> : null}
+          <span className="sr-only"> India Standard Time</span>
+        </p>
+        <p className="text-sm text-muted tabular-nums">{formatDuration(session.durationMinutes)}</p>
       </div>
-      {request.status === 'failed' ? (
-        <p role="alert" className="flex items-start gap-1.5 text-sm font-medium text-danger">
-          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>{request.message}</span>
-        </p>
-      ) : null}
-      {request.status === 'saved' ? (
-        <p className="flex items-center gap-1.5 text-sm font-medium text-green">
-          <CircleCheck aria-hidden="true" className="size-4 shrink-0" />
-          Saved
-        </p>
-      ) : null}
-      <div className="mt-auto pt-1">
+
+      <div className="flex min-w-0 items-start gap-3">
+        <span
+          aria-hidden="true"
+          className={cn(
+            'mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink',
+            appearance.surfaceClass,
+          )}
+        >
+          <Icon className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[15px] leading-snug font-bold text-ink">{session.title}</p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+            <span>{session.subject}</span>
+            {session.kind === 'catchUp' ? (
+              <span className="inline-flex items-center gap-1 font-semibold text-blue">
+                <RotateCcw aria-hidden="true" className="size-3.5" />
+                Catch-up slot
+              </span>
+            ) : null}
+          </p>
+          <p className="mt-1 text-sm text-muted">{session.objective}</p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-col sm:flex-nowrap sm:items-end sm:justify-start">
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <p
+            className={cn(
+              'flex items-center gap-1.5 text-sm font-semibold',
+              session.completed ? 'text-green' : 'text-muted',
+            )}
+          >
+            {session.completed ? (
+              <CircleCheck aria-hidden="true" className="size-4" />
+            ) : (
+              <CircleDashed aria-hidden="true" className="size-4" />
+            )}
+            {session.completed ? 'Completed' : 'Not done yet'}
+          </p>
+          {request.status === 'saved' ? <p className="text-sm text-green">Saved</p> : null}
+          {syncStatus === 'unsynced' ? (
+            <p className="text-sm font-semibold text-warning-ink">Not saved</p>
+          ) : null}
+        </div>
         <SessionCompletionControl
           completed={session.completed}
-          saving={saving}
+          request={effectiveRequest}
           sessionDescription={description}
           onRequest={onCompletedChange}
         />
       </div>
+
+      {request.status === 'failed' ? (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger sm:col-span-3"
+        >
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <p>
+            {request.message}{' '}
+            <span className="text-ink">{failureNextStep(request.availability.status)}</span>
+          </p>
+        </div>
+      ) : null}
     </article>
   );
+}
+
+function failureNextStep(status: string): string {
+  switch (status) {
+    case 'available':
+      return 'You can try again.';
+    case 'waiting':
+      return 'You can try again when the timer ends.';
+    case 'offline':
+      return 'You can try again once you are back online.';
+    case 'exhausted':
+      return `We stopped after ${String(MAX_RETRIES)} retries. Try again later.`;
+    default:
+      return '';
+  }
 }

@@ -18,7 +18,7 @@ const cards = () => within(planArea()).getAllByRole('article');
 const stat = (label: string) =>
   within(parentOf(within(progress()).getByText(label))).getByRole('definition').textContent;
 const actionIn = (card: HTMLElement) =>
-  within(card).getByRole('button', { name: /^Mark (in)?complete:/ });
+  within(card).getByRole('button', { name: /^(Try again: )?mark (in)?complete:/i });
 
 /** Exam on 10 Dec → study days 8–9 Dec; 120 min/day; Mathematics only; switch off. */
 async function generate(user: User, examDate = '2026-12-10') {
