@@ -27,33 +27,43 @@ export function PlanRecoveryPanel({
 }: PlanRecoveryPanelProps) {
   const Icon = tone === 'warning' ? CloudOff : TriangleAlert;
   return (
-    <div
-      role="alert"
-      className={cn(
-        'flex gap-3 rounded-xl border-l-4 px-4 py-4 sm:px-5',
-        tone === 'danger' ? 'border-danger bg-danger-soft' : 'border-yellow bg-warning-soft',
-      )}
-    >
-      <Icon
-        aria-hidden="true"
+    <>
+      <div
+        role="alert"
         className={cn(
-          'mt-0.5 size-5 shrink-0',
-          tone === 'danger' ? 'text-danger' : 'text-warning-ink',
+          'flex gap-3 rounded-xl border-l-4 px-4 py-4 sm:px-5',
+          tone === 'danger' ? 'border-danger bg-danger-soft' : 'border-yellow bg-warning-soft',
         )}
-      />
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div>
-          <p className="text-base font-bold text-ink">{copy.title}</p>
-          <p className="mt-1 text-sm text-ink">{copy.message}</p>
-          <p className="mt-1 text-sm text-muted">{copy.safety}</p>
-        </div>
-        <RecoveryActions
-          availability={availability}
-          onRetry={onRetry}
-          onStartFresh={onStartFresh}
-          notRetryableHint="Retrying straight away won’t help. You can press Generate plan later, or adjust your settings."
+      >
+        <Icon
+          aria-hidden="true"
+          className={cn(
+            'mt-0.5 size-5 shrink-0',
+            tone === 'danger' ? 'text-danger' : 'text-warning-ink',
+          )}
         />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div>
+            <p className="text-base font-bold text-ink">{copy.title}</p>
+            <p className="mt-1 text-sm text-ink">{copy.message}</p>
+            <p className="mt-1 text-sm text-muted">{copy.safety}</p>
+          </div>
+          <RecoveryActions
+            availability={availability}
+            onRetry={onRetry}
+            onStartFresh={onStartFresh}
+            notRetryableHint="Retrying straight away won’t help. You can press Generate plan later, or adjust your settings."
+            suppressLiveRegion
+          />
+        </div>
       </div>
-    </div>
+      <p aria-live="polite" className="sr-only">
+        {availability.status === 'waiting'
+          ? 'Retry will be available after a short wait.'
+          : availability.status === 'available'
+            ? 'Retry is available.'
+            : ''}
+      </p>
+    </>
   );
 }

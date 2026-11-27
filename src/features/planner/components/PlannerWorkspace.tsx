@@ -10,7 +10,7 @@ import { CONFIGURATION_FIELD_IDS } from '../fieldIds';
 import { usePlannerForm } from '../hooks/usePlannerForm';
 import { useSessionCompletion } from '../hooks/useSessionCompletion';
 import { useStudyPlan } from '../hooks/useStudyPlan';
-import type { PlanActivity } from '../types/view';
+import type { ConfigurationErrors, PlanActivity } from '../types/view';
 import { describeGenerateBlockers } from '../utils/formState';
 import { toPlanDisplay } from '../utils/planView';
 import { ConfigurationPanel } from './ConfigurationPanel';
@@ -29,6 +29,16 @@ export function PlannerWorkspace() {
 
   const focusFirstField = () => {
     document.getElementById(CONFIGURATION_FIELD_IDS.examDate)?.focus();
+  };
+
+  const focusFirstInvalidField = (errors: ConfigurationErrors) => {
+    if (errors.examDate) {
+      document.getElementById(CONFIGURATION_FIELD_IDS.examDate)?.focus();
+    } else if (errors.dailyMinutes) {
+      document.getElementById(CONFIGURATION_FIELD_IDS.dailyMinutes)?.focus();
+    } else if (errors.subjects) {
+      document.querySelector<HTMLInputElement>('input[name="subjects"]')?.focus();
+    }
   };
 
   const handleExamDateChange = (value: string) => {
@@ -86,7 +96,9 @@ export function PlannerWorkspace() {
             ) : undefined
           }
           onSubmit={() => {
-            void form.submit();
+            void form.submit().then((outcome) => {
+              if (outcome.status === 'invalid') focusFirstInvalidField(outcome.errors);
+            });
           }}
         />
       }

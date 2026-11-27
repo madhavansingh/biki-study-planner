@@ -153,8 +153,13 @@ Reviewed in the browser before changing anything. Screenshots taken in Claude's 
 
 Type scale after refinement: page title 26/30 px, card titles 18 px (`text-lg`), day headings 15 px, session titles 15 px, body/meta 14 px, figures 18–24 px. Control heights unchanged (44 px; 36 px compact from 640 px).
 
-## 9. Pending
+## 9. Prompt 8 Accessibility & Responsive Audit
+
+- **Automated `axe-core` scan (WCAG 2.2 AA):** Executed in headless Chrome across first visit (`1440px`), generated plan (`1440px`), completed session (`1440px`), error/retry (`1440px`), and mobile (`390px`) — **0 violations** including `color-contrast`.
+- **Responsive & touch refinements:** Mobile `Button` (`size="sm"`) and `DailyTimeSelector` presets raised to `44px` (`min-h-11` / `h-11` below `sm`), `Switch` hit area expanded with `before:-inset-y-2`, `WorkspaceLayout` grid left column given `min-w-0`, and `html` given `scroll-padding-top: 4.5rem` to clear the sticky header. Zero horizontal overflow verified at `320px`, `375px`, `390px`, `768px`, `1024px`, `1280px`, and `1440px`.
+- **Evidence:** [ACCESSIBILITY_AUDIT.md](evidence/prompt-8/ACCESSIBILITY_AUDIT.md) and screenshots in `docs/evidence/prompt-8/`.
+
+## 10. Pending
 
 - Annotated reference-to-implementation comparisons (R-DES-01): Prompt 10, using fresh captures.
-- Formal axe scan: Prompt 8/9. Contrast verified by calculation, and spot-checked visually in the browser.
 - Final responsive screenshots for submission: Prompt 10.

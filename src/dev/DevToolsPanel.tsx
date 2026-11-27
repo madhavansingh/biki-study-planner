@@ -43,14 +43,14 @@ export function DevToolsPanel({ backend }: DevToolsPanelProps) {
               (not part of the learner experience)
             </span>
           </p>
-          <label className="flex items-center gap-2 text-sm font-semibold text-ink">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold text-ink sm:flex-row sm:items-center sm:gap-2">
             Scenario
             <select
               value={scenario}
               onChange={(event) => {
                 if (isScenarioId(event.target.value)) backend.scenarios.set(event.target.value);
               }}
-              className="h-11 max-w-[16rem] rounded-control border border-control-border bg-white px-3 text-sm"
+              className="h-11 w-full rounded-control border border-control-border bg-white px-3 text-sm sm:w-auto sm:max-w-[16rem]"
             >
               {SCENARIOS.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -69,7 +69,7 @@ export function DevToolsPanel({ backend }: DevToolsPanelProps) {
           only. Adjustable vs fixed schedules come from the learner&apos;s switch.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="flex items-center gap-2 font-mono text-sm text-ink">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-sm text-ink">
             <Database aria-hidden="true" className="size-4" />
             plans: {stats.planCount} · operations: {stats.operationCount} · replays:{' '}
             {stats.replayCount}

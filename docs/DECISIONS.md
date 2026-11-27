@@ -215,3 +215,6 @@ Removed the initials avatar (fake identity) and swapped the large reference shad
 
 ### D-48 Separate versioned localStorage keys for draft and pending ops — APPROVED
 Form drafts (`biki.planner.form.v1`) and pending completion operations (`biki.planner.pendingOps.v1`) are stored separately from `biki.planner.confirmedPlanId.v1` and validated with Zod on read. Corrupt entries are cleared individually where possible and surfaced as calm learner-facing notices without crashing.
+
+### D-49 Separate `role="alert"` from `RecoveryActions` live regions — APPROVED
+`PlanRecoveryPanel` scopes `role="alert"` to the error-message block so `RecoveryActions`'s polite availability announcements and `RetryCountdown` (`role="timer"`) are never nested inside an alert live region.

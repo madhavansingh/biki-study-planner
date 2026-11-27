@@ -514,3 +514,12 @@ The same policy per session: the failed record keeps a `FailureRecord`, and `set
 * `pendingOpsStorage.ts` persists each completion operation under `biki.planner.pendingOps.v1` **before** the API call, removes it on confirmation (or on `409 versionMismatch`), and validates each entry independently on read (`readPendingOpsWithStatus`) so one corrupt entry does not wipe others.
 * `useSessionCompletion` restores persisted pending ops for the active plan on load, marks unconfirmed sessions `'unsynced'` (`"Not saved"` badge in `StudySessionCard`, never counted in `deriveProgress`), and reconciles them via `setSessionCompletion` using the original `operationId` and `expectedVersion`.
 * Corrupt storage entries in `biki.planner.form.v1`, `biki.planner.confirmedPlanId.v1`, or `biki.planner.pendingOps.v1` are cleared on read and surfaced as calm learner-facing recovery notices (`SM-15c`).
+
+---
+
+## 20. Prompt 8 additions (Accessibility, focus management & responsive polish)
+
+* **Live-region separation:** `PlanRecoveryPanel` places `role="alert"` strictly around the error-copy container rather than wrapping `RecoveryActions`, preventing nested live regions (`aria-live="polite"` and `role="timer"`).
+* **Invalid-submit focus management:** Submitting an invalid form in `PlannerWorkspace` focuses the first invalid control (`examDate`, `dailyMinutes`, or first subject checkbox) without stealing focus during typing.
+* **Sticky-header scroll clearance:** `html { scroll-padding-top: 4.5rem; }` ensures keyboard focus scrolling and `#main` skip navigation clear the sticky `AppHeader`.
+* **Touch targets & narrow-viewport containment:** `Button` (`size="sm"`), `DailyTimeSelector` presets, and `Switch` (`before:-inset-y-2`) meet `>= 44px` touch targets below `640px`; `WorkspaceLayout` applies `min-w-0` to both grid columns so `320px–1440px` viewports have zero horizontal overflow.

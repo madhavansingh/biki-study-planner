@@ -111,7 +111,7 @@ export function DailyTimeSelector({ id, value, onChange, onBlur, error }: DailyT
                 onChange(String(preset.minutes), { commit: true });
               }}
               className={cn(
-                'h-9 rounded-lg border text-sm font-semibold transition-colors',
+                'h-11 rounded-lg border text-sm font-semibold transition-colors sm:h-9',
                 selected
                   ? 'border-sky-border bg-sky text-blue'
                   : 'border-border bg-white text-muted hover:bg-off-white hover:text-ink',

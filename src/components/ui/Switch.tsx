@@ -34,6 +34,7 @@ export function Switch({
       }}
       className={cn(
         'relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150',
+        'before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[""]',
         'disabled:cursor-not-allowed disabled:opacity-50',
         checked ? 'border-blue bg-blue' : 'border-control-border bg-track',
       )}

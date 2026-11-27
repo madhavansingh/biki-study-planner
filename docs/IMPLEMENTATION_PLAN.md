@@ -107,7 +107,7 @@ Git is handled manually by the owner after each stage. The assistant never stage
 - **Acceptance:** late response can never overwrite newer intent; lost-response retry yields exactly one plan; reload restores input + confirmed plan.
 - **Verification:** U-PLAN-*, M-SRV-*, C-GEN-07/08/10, C-PERSIST-*, U-PERSIST-01.
 
-## Prompt 8 — Responsive design and accessibility
+## Prompt 8 — Responsive design and accessibility — `DONE` (2026-11-28)
 
 - **Objective:** polished 1440/768/390 layouts and WCAG-minded interaction.
 - **Scope:** layout refinement, mobile summary, focus styles, ARIA live regions, dialog/drawer (if used) with focus trap/return, reduced motion, text sizing.

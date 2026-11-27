@@ -21,8 +21,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  md: 'h-11 px-5 text-[15px]',
-  sm: 'h-9 px-3.5 text-sm',
+  md: 'min-h-11 px-5 py-2 text-[15px]',
+  sm: 'min-h-11 px-3.5 py-1.5 text-sm sm:min-h-9',
 };
 
 /** Reference: BIKI `.btn` — 7–8px radius, weight 750, blue for product actions. */
@@ -40,7 +40,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-bold whitespace-nowrap',
+        'inline-flex shrink-0 items-center justify-center gap-2 rounded-lg text-center font-bold sm:whitespace-nowrap',
         'transition-[background-color,border-color,color,transform] duration-150 ease-out active:translate-y-px disabled:active:translate-y-0',
         'disabled:cursor-not-allowed disabled:opacity-50',
         VARIANT_CLASSES[variant],

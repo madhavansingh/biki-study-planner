@@ -64,3 +64,6 @@ Candidate for the owner to verify: the WCAG contrast table in [DESIGN_SYSTEM.md 
 
 ### Prompt 7 AI Assistance Note
 Prompt 7 (`SM-13` late-response protection, `SM-14b` lost-response scenarios, `SM-15a/b/c` form draft persistence, pending completion ops persistence, and corrupt storage recovery) was implemented and verified with unit and integration tests using Antigravity.
+
+### Prompt 8 AI Assistance Note
+Prompt 8 (accessibility audit with `axe-core`, live-region separation, invalid-submit focus management, mobile touch targets, `320px–1440px` responsive overflow verification, and browser screenshots in `docs/evidence/prompt-8/`) was completed and verified using Antigravity. `axe-core` was added as a `devDependency` (MIT).

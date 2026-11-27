@@ -13,6 +13,8 @@ interface RecoveryActionsProps {
   /** What to do when retrying is not offered (non-retryable errors). */
   readonly notRetryableHint: string;
   readonly retryLabel?: string;
+  /** When rendered inside `role="alert"`, the parent renders the polite live region as a sibling. */
+  readonly suppressLiveRegion?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export function RecoveryActions({
   onStartFresh,
   notRetryableHint,
   retryLabel = 'Retry',
+  suppressLiveRegion = false,
 }: RecoveryActionsProps) {
   const icon = <RefreshCw aria-hidden="true" className="size-4" />;
   return (
@@ -74,13 +77,15 @@ export function RecoveryActions({
       {availability.status === 'notRetryable' && !onStartFresh ? (
         <p className="text-sm text-ink">{notRetryableHint}</p>
       ) : null}
-      <p aria-live="polite" className="sr-only">
-        {availability.status === 'waiting'
-          ? 'Retry will be available after a short wait.'
-          : availability.status === 'available'
-            ? 'Retry is available.'
-            : ''}
-      </p>
+      {!suppressLiveRegion ? (
+        <p aria-live="polite" className="sr-only">
+          {availability.status === 'waiting'
+            ? 'Retry will be available after a short wait.'
+            : availability.status === 'available'
+              ? 'Retry is available.'
+              : ''}
+        </p>
+      ) : null}
     </div>
   );
 }

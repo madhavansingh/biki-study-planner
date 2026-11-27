@@ -17,7 +17,7 @@ export function WorkspaceLayout({ intro, configuration, summary, plan }: Workspa
     <div className="mx-auto max-w-[1240px] px-4 pt-6 pb-16 sm:px-6 sm:pt-8 lg:px-8 lg:pt-10">
       {intro}
       <div className="mt-6 grid items-start gap-5 lg:mt-8 lg:grid-cols-[minmax(340px,372px)_minmax(0,1fr)] lg:gap-6">
-        <div>{configuration}</div>
+        <div className="min-w-0">{configuration}</div>
         <div className="flex min-w-0 flex-col gap-5">
           {summary}
           {plan}

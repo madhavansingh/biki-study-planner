@@ -234,4 +234,14 @@ Also run, all exit 0: `npm run typecheck`, `npm run lint`, `npm run build`, `npm
 | `src/features/planner/hooks/useStudyPlan.lateResponse.test.tsx` | 2 | `SM-13` late-response guard with `AbortController` + monotonic `requestSeq` and unmount abort cleanup |
 | `src/features/planner/components/PlannerWorkspace.persistence.test.tsx` | 5 | End-to-end `SM-13` cancel-on-edit, `SM-14b` lost-response retry, `SM-15a` draft restore, `SM-15b` pending op `"Not saved"` + reload reconciliation, `SM-15c` corrupt storage recovery notices |
 
-**Still NOT RUN / not written:** E2E (Prompt 9); axe (Prompts 8–9); coverage (Prompt 9).
+### Run 2026-11-28, after Prompt 8: `npm test` → 32 files, **289 passed, 0 failed**
+
+Also run, all exit 0: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run format:check`.
+
+| File | Tests | Covers |
+|---|---|---|
+| `src/features/planner/components/PlannerWorkspace.a11y.test.tsx` | 4 | `axe-core` across 5 states; empty-state CTA focus & invalid-submit focus management; keyboard operation for switch, subjects, completion; non-nested live regions in `PlanRecoveryPanel` |
+
+Plus headless Chrome verification (`axe-core` WCAG 2.2 AA 0 violations across 5 states, zero horizontal overflow at `320px–1440px`, 8 screenshots in `docs/evidence/prompt-8/`).
+
+**Still NOT RUN / not written:** E2E (Prompt 9); coverage (Prompt 9).
