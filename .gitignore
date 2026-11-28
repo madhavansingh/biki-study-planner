@@ -26,3 +26,6 @@ npm-debug.log*
 .idea
 .DS_Store
 *.sw?
+
+# Private assessment brief (keep local only)
+AIRMAN_AI_Frontend_Assessment.pdf

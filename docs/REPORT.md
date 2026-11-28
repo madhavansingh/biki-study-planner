@@ -57,6 +57,7 @@ flowchart LR
 - **BIKI Reference:** Inspected `https://mybiki.in/`, `https://mybiki.in/#teachers`, and `https://mybiki.in/#planner` (27–28 Nov 2026).
 - **Visual Tokens:** Warm cream `#FFFAF1` canvas, `#FBF7EE` nested surfaces, `#171A1E` ink, `#5F6874` muted text, `#DFE2DC` hairline borders, `#075ABA` primary blue action, `#127B63` green completion, and subject surface tints.
 - **Primary Action Hierarchy:** `Generate plan` is the sole solid blue primary CTA; session completion uses a secondary outline button so 9–12 rows never visually compete with the primary workflow.
+- **Deliberate Inline-Workspace Decision (Optional Modal/Drawer):** The assessment notes *"A responsive drawer/modal can handle secondary actions"* (p.1) and *"Dialogs need names, focus management and focus return"* (p.6). All learner configuration, plan review, completion, and error recovery actions fit clearly inside the single workspace without hiding state behind modals; therefore no modal/drawer was introduced, and conditional dialog focus rules are not applicable.
 - **Deliberate Adaptations:** Replaced marketing hero scale and fake user avatar with a compact 56px sticky header (`AppHeader`), compact product heading (`WorkspaceIntro`), and scannable day-grouped session rows. See [design-comparisons/](evidence/final/design-comparisons/README.md).
 
 ---

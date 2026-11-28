@@ -37,7 +37,7 @@ This is a living record. Entries describe only what has actually happened. Nothi
 
 | # | Output | How it was checked | Result |
 |---|---|---|---|
-| — | PENDING | The owner has not yet recorded an independent check. | — |
+| 1 | HTTP `429 Retry-After` countdown, button gating, and confirmed-plan preservation (`src/services/mock/server.ts`, `src/services/api/adapter.ts`, `src/features/planner/services/retryPolicy.ts`, `src/features/planner/hooks/useStudyPlan.ts`, `src/features/planner/components/RecoveryActions.tsx`, `src/components/ui/RetryCountdown.tsx`) | Owner manual browser check following `docs/evidence/final/OWNER_VERIFICATION_LOG.md` §2 (`npm run dev` → `DEV ONLY` scenario `rateLimited429` → generate → observe 10 s countdown, disabled `Retry`/`Generate`, post-countdown `Retry` availability, intact confirmed plan) | **PENDING — owner to replace this cell with actual observed result and date after running the check** |
 
 Candidate for the owner to verify: the WCAG contrast table in [DESIGN_SYSTEM.md §2.1](DESIGN_SYSTEM.md), which can be cross-checked with any contrast checker (e.g. WebAIM). It counts only once the owner has actually done the check and recorded the result here.
 
