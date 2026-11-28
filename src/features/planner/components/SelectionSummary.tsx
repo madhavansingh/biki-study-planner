@@ -68,14 +68,14 @@ export function SelectionSummary({ draft, errors }: SelectionSummaryProps) {
   return (
     <section
       aria-labelledby="selection-summary-title"
-      className="rounded-xl bg-off-white px-4 py-3.5"
+      className="rounded-xl border border-border/70 bg-off-white/80 px-3.5 py-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id="selection-summary-title" className="text-sm font-bold text-ink">
+        <h3 id="selection-summary-title" className="text-[13px] font-bold text-ink">
           Your selections
         </h3>
         {remaining === 0 ? (
-          <Badge tone="success" icon={<CircleCheck aria-hidden="true" className="size-4" />}>
+          <Badge tone="success" icon={<CircleCheck aria-hidden="true" className="size-3.5" />}>
             Ready to generate
           </Badge>
         ) : (
@@ -84,17 +84,17 @@ export function SelectionSummary({ draft, errors }: SelectionSummaryProps) {
           </Badge>
         )}
       </div>
-      <dl className="mt-2.5 flex flex-col gap-1.5">
+      <dl className="mt-2 flex flex-col gap-1">
         {rows.map((row) => {
           const ok = errors[row.field] === undefined;
           return (
-            <div key={row.field} className="flex items-start gap-2 text-sm">
+            <div key={row.field} className="flex items-start gap-2 text-[13px] leading-snug">
               {ok ? (
-                <CircleCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-green" />
+                <CircleCheck aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-green" />
               ) : (
-                <CircleDashed aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
+                <CircleDashed aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-muted" />
               )}
-              <dt className="w-[7.5rem] shrink-0 text-muted">{row.label}</dt>
+              <dt className="w-[7.25rem] shrink-0 text-muted">{row.label}</dt>
               <dd className={cn('min-w-0 font-semibold', ok ? 'text-ink' : 'text-muted')}>
                 {row.value}
                 {ok ? null : <span className="sr-only"> (incomplete)</span>}

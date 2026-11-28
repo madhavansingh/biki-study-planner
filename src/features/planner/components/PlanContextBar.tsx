@@ -15,11 +15,11 @@ export function PlanContextBar({ input }: PlanContextBarProps) {
     ['Adjust when behind', input.adjustWhenBehind ? 'On' : 'Off'],
   ];
   return (
-    <dl className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+    <dl className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-xl border border-border/70 bg-off-white/70 px-3.5 py-2.5 text-sm">
       {items.map(([term, value]) => (
-        <div key={term} className="flex min-w-0 gap-1.5">
-          <dt className="text-muted">{term}</dt>
-          <dd className="font-semibold text-ink">{value}</dd>
+        <div key={term} className="flex min-w-0 items-baseline gap-1.5">
+          <dt className="text-xs font-medium text-muted">{term}</dt>
+          <dd className="text-[13px] font-bold text-ink">{value}</dd>
         </div>
       ))}
     </dl>

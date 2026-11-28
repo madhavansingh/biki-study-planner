@@ -18,7 +18,7 @@ export function ProgressBar({ value, label, tone = 'blue' }: ProgressBarProps) {
       aria-valuemax={100}
       aria-valuenow={clamped}
       aria-valuetext={`${String(clamped)}%`}
-      className="h-2 w-full overflow-hidden rounded-full bg-track"
+      className="h-2.5 w-full overflow-hidden rounded-full bg-track"
     >
       <div
         className={cn(

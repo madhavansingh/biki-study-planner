@@ -45,8 +45,12 @@ export function StudySessionCard({
       aria-label={description}
       aria-busy={saving || undefined}
       className={cn(
-        'grid gap-x-5 gap-y-3 px-4 py-4 transition-colors duration-200 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-start sm:px-5',
-        session.completed && 'bg-mint/50',
+        'grid gap-x-5 gap-y-3 border-l-[3px] px-4 py-4 transition-colors duration-150 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-start sm:px-5',
+        session.completed
+          ? 'border-l-green bg-mint/45'
+          : session.kind === 'catchUp'
+            ? 'border-l-blue/60 hover:bg-off-white/50'
+            : 'border-l-transparent hover:bg-off-white/50',
       )}
     >
       <div className="flex items-baseline gap-2 sm:flex-col sm:gap-0.5">

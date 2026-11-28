@@ -74,9 +74,9 @@ export function ConfigurationPanel({
           event.preventDefault();
           onSubmit();
         }}
-        className="mt-5 flex flex-col gap-5"
+        className="mt-4 flex flex-col gap-4"
       >
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
           <ExamDateField
             id={CONFIGURATION_FIELD_IDS.examDate}
             value={draft.examDate}

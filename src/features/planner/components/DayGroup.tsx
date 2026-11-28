@@ -24,17 +24,17 @@ export function DayGroup({ day, dailyCapacityMinutes, onSessionCompletedChange }
   const sessionCount = day.sessions.length;
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-1">
-        <h3 id={headingId} className="text-[15px] font-bold text-ink">
+    <section aria-labelledby={headingId} className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1">
+        <h3 id={headingId} className="text-[15px] font-extrabold tracking-tight text-ink">
           {dayLabel}
         </h3>
-        <p className="text-sm text-muted tabular-nums">
+        <p className="rounded-full bg-off-white px-2.5 py-0.5 text-xs font-semibold text-muted tabular-nums">
           {done} of {sessionCount} done · {formatDuration(plannedMinutes)} of{' '}
           {formatDuration(dailyCapacityMinutes)}
         </p>
       </div>
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border">
+      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-white shadow-xs">
         {day.sessions.map(({ session, syncStatus, request }) => (
           <li key={session.id}>
             <StudySessionCard

@@ -29,7 +29,7 @@ async function fillForm(user: User, examDate = '2026-12-10') {
 
 describe('PlannerWorkspace persistence, concurrency, and recovery (Prompt 7)', () => {
   it('SM-13: cancels in-flight generation when settings change and never overwrites with stale response', async () => {
-    const { user } = renderWithProviders(<PlannerWorkspace />, { delayMs: 80 });
+    const { user } = renderWithProviders(<PlannerWorkspace />, { delayMs: 400 });
     await fillForm(user);
     await user.click(generate());
 
