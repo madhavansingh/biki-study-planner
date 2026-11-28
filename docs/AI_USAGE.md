@@ -67,3 +67,6 @@ Prompt 7 (`SM-13` late-response protection, `SM-14b` lost-response scenarios, `S
 
 ### Prompt 8 AI Assistance Note
 Prompt 8 (accessibility audit with `axe-core`, live-region separation, invalid-submit focus management, mobile touch targets, `320px–1440px` responsive overflow verification, and browser screenshots in `docs/evidence/prompt-8/`) was completed and verified using Antigravity. `axe-core` was added as a `devDependency` (MIT).
+
+### Prompt 9 AI Assistance Note
+Prompt 9 (Vitest `@vitest/coverage-v8` coverage reporting, Playwright `@playwright/test` E2E suite `E2E 1–15`, production preview verification, and `docs/evidence/prompt-9/TEST_REPORT.md`) was implemented and verified using Antigravity. `@playwright/test` (Apache-2.0) and `@vitest/coverage-v8` (MIT) were added as `devDependencies`.

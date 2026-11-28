@@ -117,7 +117,7 @@ Git is handled manually by the owner after each stage. The assistant never stage
 - **Acceptance:** no horizontal scroll at 390; info text ≥ 14px; axe 0 serious/critical; full keyboard path.
 - **Verification:** browser checks at three widths; axe; manual keyboard run recorded.
 
-## Prompt 9 — Automated testing and verification
+## Prompt 9 — Automated testing and verification — `DONE` (2026-11-28)
 
 - **Objective:** complete the mandated test suite and quality gates.
 - **Scope:** install Playwright + coverage (moved here from Prompt 1); add `test:e2e` and coverage scripts; fill gaps in TEST_PLAN.md; E2E-POS and E2E-FAIL; coverage report; build/typecheck/lint.

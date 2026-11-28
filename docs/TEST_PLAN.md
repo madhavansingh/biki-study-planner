@@ -244,4 +244,10 @@ Also run, all exit 0: `npm run typecheck`, `npm run lint`, `npm run build`, `npm
 
 Plus headless Chrome verification (`axe-core` WCAG 2.2 AA 0 violations across 5 states, zero horizontal overflow at `320px–1440px`, 8 screenshots in `docs/evidence/prompt-8/`).
 
-**Still NOT RUN / not written:** E2E (Prompt 9); coverage (Prompt 9).
+### Run 2026-11-28, after Prompt 9: `npm test` → 32 files, **289 passed, 0 failed**; `npm run test:e2e` → **15 passed, 0 failed**; `npm run test:e2e:prod` → **1 passed, 0 failed**
+
+Also run, all exit 0: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run format:check`, `npm run test:coverage`.
+
+- **Coverage (`@vitest/coverage-v8`):** Statements `93.2%`, Branches `88.46%`, Functions `95.73%`, Lines `93.9%`.
+- **Playwright E2E (`tests/e2e/`):** 15 dev E2E tests (`E2E 1–14` + responsive `320px–1440px` + `axe-core` WCAG 2.2 AA) and 1 production preview E2E test (`E2E 15` on `vite preview --port 4173`).
+- **Evidence:** [TEST_REPORT.md](evidence/prompt-9/TEST_REPORT.md).
