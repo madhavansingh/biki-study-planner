@@ -8,9 +8,9 @@ This is a living record. Entries describe only what has actually happened. Nothi
 
 | Tool | Used for | Period |
 |---|---|---|
-| Claude Code (Claude desktop app, model Claude Opus 5.5) | Reading the assessment PDF, inspecting the BIKI reference site in the built-in browser, writing code, tests and documentation, running checks | Prompts 0–6 — 27 Nov 2026 |
-
-Future tools are added here when used.
+| Claude Code (Claude desktop app) | Reading the assessment PDF, inspecting the BIKI reference site in the built-in browser, writing initial code, tests and documentation (Prompts 0–6) | 27 Nov 2026 |
+| Google Antigravity | Project takeover audit, implementing Prompts 7–10 (concurrency, persistence, accessibility, Playwright E2E, final documentation and design comparisons) | 27–28 Nov 2026 |
+| ChatGPT | Planning and structured prompt preparation | 27–28 Nov 2026 |
 
 ## 2. Areas assisted by AI
 
@@ -30,10 +30,8 @@ Future tools are added here when used.
 | # | Stage | Prompt (summary) | Status |
 |---|---|---|---|
 | P-0 | Prompt 0 | "Project foundation & documentation setup": inspect the repo, read the full 7-page AIRMAN PDF, create the documentation set and CLAUDE.md, with no application code and no Git operations | Used |
-| P-A | TBD | PENDING — select from implementation prompts | PENDING |
-| P-B | TBD | PENDING — select from implementation prompts | PENDING |
-
-The submission needs **two** representative prompts; choose them in Prompt 10.
+| P-A | Prompt 7 | "Late generation response protection (SM-13), lost-response scenario (SM-14b), and persistent form draft & pending completion recovery (SM-15a/b/c) without regressing existing tests" | Used |
+| P-B | Prompt 9 | "Configure Playwright E2E (`E2E 1–15`) and Vitest V8 coverage, verify dev and production preview, and fix any discovered defects" | Used |
 
 ## 4. Outputs independently checked or corrected
 

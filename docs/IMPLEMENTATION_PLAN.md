@@ -127,7 +127,7 @@ Git is handled manually by the owner after each stage. The assistant never stage
 - **Acceptance:** every p.5 mandatory test exists and passes; coverage ≥ 80%; static checks clean.
 - **Verification:** command outputs captured; TEST_PLAN and STATE_MATRIX updated with actual results.
 
-## Prompt 10 — Final assessment audit and submission preparation
+## Prompt 10 — Final assessment audit and submission preparation — `DONE` (2026-11-28)
 
 - **Objective:** requirement-by-requirement audit and submission package.
 - **Scope:** audit against ASSESSMENT_REQUIREMENTS; finalise submission `STATE_MATRIX.md` (actual results), `REPORT.md` (decisions, effort, gaps, next steps), `AI_USAGE.md`, root `README.md`; capture screenshots at 1440/768/390; three annotated comparisons; demo-video script and checklist; licence disclosures.
