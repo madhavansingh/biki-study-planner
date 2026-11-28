@@ -16,8 +16,8 @@ export function ReplanningToggle({ id, checked, onCheckedChange }: ReplanningTog
   const labelId = `${id}-label`;
   const descriptionId = `${id}-description`;
   return (
-    <div className="flex items-start justify-between gap-4 border-t border-border pt-5">
-      <div className="flex min-w-0 flex-col gap-1">
+    <div className="flex items-start justify-between gap-4 border-t border-border pt-3">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <span id={labelId} className="text-sm font-bold text-ink">
           {REPLANNING_SWITCH_LABEL}
         </span>

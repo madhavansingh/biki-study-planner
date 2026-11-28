@@ -11,7 +11,7 @@ export function WorkspaceIntro({ todayLabel }: WorkspaceIntroProps) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
       <div>
-        <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.035em] text-ink sm:text-[30px]">
+        <h1 className="text-[26px] leading-[1.15] font-extrabold tracking-[-0.035em] text-ink sm:text-[30px] lg:text-[32px]">
           Plan your week <span className="text-blue">before the exam.</span>
         </h1>
         <p className="mt-1.5 max-w-2xl text-[15px] text-muted">

@@ -84,18 +84,20 @@ export function SelectionSummary({ draft, errors }: SelectionSummaryProps) {
           </Badge>
         )}
       </div>
-      <dl className="mt-2 flex flex-col gap-1">
+      <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-2">
         {rows.map((row) => {
           const ok = errors[row.field] === undefined;
           return (
-            <div key={row.field} className="flex items-start gap-2 text-[13px] leading-snug">
-              {ok ? (
-                <CircleCheck aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-green" />
-              ) : (
-                <CircleDashed aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-muted" />
-              )}
-              <dt className="w-[7.25rem] shrink-0 text-muted">{row.label}</dt>
-              <dd className={cn('min-w-0 font-semibold', ok ? 'text-ink' : 'text-muted')}>
+            <div key={row.field} className="min-w-0 text-[13px] leading-snug">
+              <dt className="flex items-center gap-1.5 text-xs font-medium text-muted">
+                {ok ? (
+                  <CircleCheck aria-hidden="true" className="size-3.5 shrink-0 text-green" />
+                ) : (
+                  <CircleDashed aria-hidden="true" className="size-3.5 shrink-0 text-muted" />
+                )}
+                <span>{row.label}</span>
+              </dt>
+              <dd className={cn('mt-0.5 pl-5 font-semibold', ok ? 'text-ink' : 'text-muted')}>
                 {row.value}
                 {ok ? null : <span className="sr-only"> (incomplete)</span>}
               </dd>

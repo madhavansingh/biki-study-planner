@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { fillValidConfig, toggleSubject } from './helpers/planner.ts';
+import { fillValidConfig, selectScenario, toggleSubject } from './helpers/planner.ts';
 
 test.describe('Concurrency & lost-response reconciliation (E2E 9, 10)', () => {
   test.beforeEach(async ({ page }) => {
@@ -12,7 +12,7 @@ test.describe('Concurrency & lost-response reconciliation (E2E 9, 10)', () => {
   });
 
   test('E2E 9: changing inputs during slow generation cancels stale request', async ({ page }) => {
-    await page.getByLabel('Scenario').selectOption('slow');
+    await selectScenario(page, 'slow');
     await fillValidConfig(page, { subjects: ['Mathematics', 'History'] });
     await page.getByRole('button', { name: /generate plan/i }).click();
 
@@ -24,7 +24,7 @@ test.describe('Concurrency & lost-response reconciliation (E2E 9, 10)', () => {
     await expect(page.getByText(/settings changed while generating/i)).toBeVisible();
     await expect(page.getByRole('button', { name: /generate plan/i })).toBeEnabled();
 
-    await page.getByLabel('Scenario').selectOption('normal');
+    await selectScenario(page, 'normal');
     await page.getByRole('button', { name: /generate plan/i }).click();
     await page.locator('article').first().waitFor({ state: 'visible' });
     await expect(
@@ -35,7 +35,7 @@ test.describe('Concurrency & lost-response reconciliation (E2E 9, 10)', () => {
   test('E2E 10: lostResponse commits on server, times out, and Retry replays without duplicate', async ({
     page,
   }) => {
-    await page.getByLabel('Scenario').selectOption('lostResponse');
+    await selectScenario(page, 'lostResponse');
     await fillValidConfig(page);
     await page.getByRole('button', { name: /generate plan/i }).click();
 

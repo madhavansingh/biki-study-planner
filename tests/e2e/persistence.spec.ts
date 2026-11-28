@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { fillValidConfig, generatePlan, toggleSubject } from './helpers/planner.ts';
+import { fillValidConfig, generatePlan, selectScenario, toggleSubject } from './helpers/planner.ts';
 
 test.describe('Persistence & reload recovery (E2E 11, 12, 14)', () => {
   test.beforeEach(async ({ page }) => {
@@ -30,7 +30,7 @@ test.describe('Persistence & reload recovery (E2E 11, 12, 14)', () => {
     await fillValidConfig(page);
     await generatePlan(page);
 
-    await page.getByLabel('Scenario').selectOption('completionFails');
+    await selectScenario(page, 'completionFails');
     await page
       .getByRole('button', { name: /mark complete:/i })
       .first()
@@ -40,7 +40,7 @@ test.describe('Persistence & reload recovery (E2E 11, 12, 14)', () => {
     ).toBeVisible();
 
     // Switch back to normal and reload -> persisted pending op reconciles automatically
-    await page.getByLabel('Scenario').selectOption('normal');
+    await selectScenario(page, 'normal');
     await page.reload();
 
     const firstCard = page.locator('article').first();

@@ -24,7 +24,7 @@
 
 ### 1:15 – 2:15 | Negative Scenarios & Recovery
 - **Actions:**
-  1. Scroll to `DEV ONLY · Mock API scenario` → select `HTTP 503 once, then success`, toggle `Science`, click `Generate plan` → show error panel preserving the previous confirmed plan → click `Retry` → succeeds.
+  1. Scroll to the `DEV ONLY · Mock API scenario` bar and click **Configure** → select `HTTP 503 once, then success`, toggle `Science`, click `Generate plan` → show error panel preserving the previous confirmed plan → click `Retry` → succeeds.
   2. Select `Lost response (timeout after commit)`, click `Generate plan` → wait for timeout → show `plans` incremented on server (`replays: 0`) → click `Retry` → replays committed plan (`replays: 1`, zero duplicate plan).
   3. Select `Slow response (3.5 s)` → click `Generate plan` → immediately toggle a subject while loading → show stale cancellation notice.
   4. Select `Completion save fails (503)` → click `Mark complete` → show `Not saved` and unchanged Progress.

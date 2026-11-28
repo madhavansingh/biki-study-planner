@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { fillValidConfig, generatePlan, toggleSubject } from './helpers/planner.ts';
+import { fillValidConfig, generatePlan, selectScenario, toggleSubject } from './helpers/planner.ts';
 
 test.describe('API recovery & rate limiting (E2E 6, 7)', () => {
   test.beforeEach(async ({ page }) => {
@@ -18,7 +18,7 @@ test.describe('API recovery & rate limiting (E2E 6, 7)', () => {
     await generatePlan(page);
     const initialCount = await page.locator('article').count();
 
-    await page.getByLabel('Scenario').selectOption('unavailableOnce');
+    await selectScenario(page, 'unavailableOnce');
     await toggleSubject(page, 'Science');
     await page.getByRole('button', { name: /generate plan/i }).click();
 
@@ -35,7 +35,7 @@ test.describe('API recovery & rate limiting (E2E 6, 7)', () => {
   test('E2E 7: HTTP 429 enforces Retry-After countdown and disables Retry until elapsed', async ({
     page,
   }) => {
-    await page.getByLabel('Scenario').selectOption('rateLimited429');
+    await selectScenario(page, 'rateLimited429');
     await fillValidConfig(page);
     await page.getByRole('button', { name: /generate plan/i }).click();
 

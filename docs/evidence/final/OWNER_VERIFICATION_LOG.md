@@ -35,7 +35,7 @@ This log clearly separates **AI-assisted automated verification** (already execu
 1. Run `npm run dev`.
 2. Open `http://localhost:5173` in your browser.
 3. Generate one valid plan first (e.g., Exam date `2026-12-10`, `Mathematics`, `Generate plan`) so a confirmed plan exists.
-4. Scroll to the `DEV ONLY · Mock API scenario` selector below `<main>`.
+4. Scroll to the `DEV ONLY · Mock API scenario` bar below `<main>` and click **Configure** to expand the developer controls.
 5. Select **`HTTP 429 + Retry-After: 10`**.
 6. Toggle an additional subject (e.g., `Science`) and click **`Generate plan`**.
 7. Observe the warning panel and countdown (`Retry in 10 s` → `1 s`).

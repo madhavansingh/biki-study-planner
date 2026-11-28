@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { fillValidConfig, generatePlan, toggleSubject } from './helpers/planner.ts';
+import { fillValidConfig, generatePlan, selectScenario, toggleSubject } from './helpers/planner.ts';
 
 test.describe('Planner core flows (E2E 1–4, 13)', () => {
   test.beforeEach(async ({ page }) => {
@@ -73,7 +73,7 @@ test.describe('Planner core flows (E2E 1–4, 13)', () => {
   });
 
   test('E2E 13: empty successful response shows explicit empty state', async ({ page }) => {
-    await page.getByLabel('Scenario').selectOption('emptyPlan');
+    await selectScenario(page, 'emptyPlan');
     await fillValidConfig(page);
     await page.getByRole('button', { name: /generate plan/i }).click();
 

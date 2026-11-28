@@ -31,6 +31,8 @@ The app is a layered React 19 + TypeScript SPA:
 
 ## D. Failure Demonstration Instructions (via `DEV ONLY` Scenario Selector)
 
+*(Click **Configure** on the collapsed `DEV ONLY · Mock API scenario` bar below the workspace to reveal the scenario dropdown and server counters.)*
+
 - **HTTP 503:** Select `HTTP 503 once, then success` → Generate → observe error + preserved previous plan → click `Retry` → succeeds.
 - **HTTP 429:** Select `HTTP 429 + Retry-After: 10` → Generate → observe `role="timer"` countdown and disabled Generate/Retry buttons until 10s elapses.
 - **Lost Response:** Select `Lost response (timeout after commit)` → Generate → wait 8s for timeout (`plans: 1, replays: 0`) → click `Retry` → replays committed plan (`plans: 1, replays: 1`).

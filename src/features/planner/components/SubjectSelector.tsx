@@ -23,10 +23,10 @@ export function SubjectSelector({ id, selected, onToggle, error }: SubjectSelect
     <fieldset
       aria-describedby={fieldDescribedBy(id, HINT, error)}
       aria-invalid={error ? true : undefined}
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-1.5"
     >
-      <legend className="mb-2 text-sm font-bold text-ink">Subjects</legend>
-      <div className="flex flex-wrap gap-2">
+      <legend className="mb-1.5 text-sm font-bold text-ink">Subjects</legend>
+      <div className="flex flex-wrap gap-2 lg:grid lg:grid-cols-2">
         {SUBJECTS.map((subject) => {
           const isSelected = selected.includes(subject);
           const appearance = SUBJECT_APPEARANCE[subject];
@@ -45,7 +45,7 @@ export function SubjectSelector({ id, selected, onToggle, error }: SubjectSelect
               />
               <span
                 className={cn(
-                  'flex h-11 items-center gap-2 rounded-full border pr-4 pl-3 text-sm font-bold text-ink transition-colors duration-150',
+                  'flex h-11 items-center gap-2 rounded-full border pr-3.5 pl-3 text-sm font-bold text-ink transition-colors duration-150 lg:gap-1.5 lg:px-3 xl:gap-2',
                   'peer-focus-visible:focus-ring-peer',
                   isSelected
                     ? cn(appearance.surfaceClass, 'border-transparent')

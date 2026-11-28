@@ -97,3 +97,15 @@
   outline: 2px solid var(--color-blue);
   outline-offset: 2px;
 }
+
+/*
+ * Sticky desktop configuration column only when both horizontal two-column space (>=1024px)
+ * and sufficient vertical space (>=820px) exist so the Generate CTA is never trapped off-screen.
+ */
+@media (min-width: 1024px) and (min-height: 820px) {
+  .workspace-sticky-config {
+    position: sticky;
+    top: 4rem;
+    align-self: start;
+  }
+}

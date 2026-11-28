@@ -14,7 +14,7 @@ Follow [DEMO_VIDEO_SCRIPT.md](DEMO_VIDEO_SCRIPT.md) for exact narration and acti
 ## 2. Scenarios & Timing (Target ~2:45 total)
 - [ ] **0:00 – 0:30 Design overview:** Show `1440px` workspace and brief glance at `https://mybiki.in/` reference.
 - [ ] **0:30 – 1:15 Positive workflow:** Empty-state CTA → Exam date `2026-12-10` → subjects → `Adjust future sessions` ON → `Generate plan` → mark session complete → verify Progress updates → reverse completion.
-- [ ] **1:15 – 2:15 Negative & recovery:** Scroll to `DEV ONLY` selector → demonstrate `HTTP 503 once`, `Lost response` (timeout + `Retry` replay with `replays: 1`), `Slow` mid-flight subject edit cancellation (`SM-13`), and `Completion save fails` (`Not saved` + unchanged Progress).
+- [ ] **1:15 – 2:15 Negative & recovery:** Scroll to `DEV ONLY` bar and click **Configure** → demonstrate `HTTP 503 once`, `Lost response` (timeout + `Retry` replay with `replays: 1`), `Slow` mid-flight subject edit cancellation (`SM-13`), and `Completion save fails` (`Not saved` + unchanged Progress).
 - [ ] **2:15 – 2:50 Responsive behaviour:** Resize cleanly to `768px` tablet and `390px` mobile; scroll configuration, compact progress, and session rows.
 - [ ] **2:50 – 3:00 Close:** Return to `1440px` steady workspace.
 

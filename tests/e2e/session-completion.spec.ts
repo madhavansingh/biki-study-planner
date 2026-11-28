@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { fillValidConfig, generatePlan } from './helpers/planner.ts';
+import { fillValidConfig, generatePlan, selectScenario } from './helpers/planner.ts';
 
 test.describe('Session completion & failure recovery (E2E 5, 8)', () => {
   test.beforeEach(async ({ page }) => {
@@ -38,7 +38,7 @@ test.describe('Session completion & failure recovery (E2E 5, 8)', () => {
     await fillValidConfig(page);
     await generatePlan(page);
 
-    await page.getByLabel('Scenario').selectOption('completionFails');
+    await selectScenario(page, 'completionFails');
     await page
       .getByRole('button', { name: /mark complete:/i })
       .first()
@@ -52,7 +52,7 @@ test.describe('Session completion & failure recovery (E2E 5, 8)', () => {
       page.getByRole('region', { name: 'Progress' }).getByText('Not started'),
     ).toBeVisible();
 
-    await page.getByLabel('Scenario').selectOption('normal');
+    await selectScenario(page, 'normal');
     await firstCard.getByRole('button', { name: /try again:/i }).click();
     await expect(firstCard.getByText('Completed', { exact: true })).toBeVisible();
     await expect(firstCard.getByText('Not saved')).toHaveCount(0);

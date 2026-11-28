@@ -60,12 +60,12 @@ export function ConfigurationPanel({
   const reason = isSubmitting ? 'Generating your plan…' : generateBlocker;
 
   return (
-    <Card as="section" aria-labelledby="configuration-title" className="p-5 sm:p-6">
-      <div>
+    <Card as="section" aria-labelledby="configuration-title" className="p-4 sm:p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <h2 id="configuration-title" className="text-lg font-bold tracking-tight text-ink">
           Build your study week
         </h2>
-        <p className="mt-0.5 text-sm text-muted">All fields are required.</p>
+        <p className="text-sm text-muted">All fields required</p>
       </div>
 
       <form
@@ -74,9 +74,9 @@ export function ConfigurationPanel({
           event.preventDefault();
           onSubmit();
         }}
-        className="mt-4 flex flex-col gap-4"
+        className="mt-3 flex flex-col gap-3"
       >
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1">
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1">
           <ExamDateField
             id={CONFIGURATION_FIELD_IDS.examDate}
             value={draft.examDate}

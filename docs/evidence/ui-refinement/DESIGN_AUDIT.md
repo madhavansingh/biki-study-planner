@@ -1,35 +1,41 @@
-# BIKI Study Planner — UI/UX Refinement Design Audit
+# BIKI Study Planner — UI/UX & Responsive Layout Audit
 
 Date: 2026-11-28  
-Scope: Post-Prompt 10 visual hierarchy, typography, and editorial workspace refinement.
+Scope: First editorial refinement pass (typography/spacing/accents) followed by advanced responsive layout, empty-state onboarding, sticky desktop workspace, session-row proportions, and unobtrusive dev tooling.
 
 ---
 
-## 1. Initial Design Problems Identified
+## 1. Layout & UX Problems Identified
 
-1. **Tall Left Configuration Column:** `SelectionSummary` and `gap-5` vertical spacing pushed the `Generate plan` primary CTA below the fold on `1440×900` screens.
-2. **Flat Plan Context & Day Headers:** `PlanContextBar` rendered as plain wrapping text, and `DayGroup` headings/counters lacked visual separation from the session list.
-3. **Uniform Session Rows:** `StudySessionCard` had no left status/mode accent rail or subtle hover state, making completed sessions and `Catch-up slot` rows less immediately scannable.
-4. **Soft Progress Label Hierarchy:** `ProgressStat` labels (`14px` regular) and values (`18px` bold) had weak contrast in typographic scale, and `ProgressBar` (`h-2`) felt slightly thin.
+1. **Disappearing Left Configuration Panel During Scroll:** On desktop schedules spanning multiple days, the left configuration column scrolled away while the study plan continued down the right side, leaving a large blank vertical margin on the left.
+2. **Underfilled Right-Side First-Visit Empty State:** The previous minimal onboarding list occupied only the upper-left corner of the `Your study week` card, leaving excessive unused space and failing to balance the adjacent configuration panel.
+3. **Time-Column Wrapping & Narrow Laptop Proportions:** `9rem` time columns caused time ranges to wrap awkwardly across two lines, and 3-column session rows squeezed descriptions at the `1024px` two-column laptop breakpoint.
+4. **Overly Prominent Dev-Only Panel:** The expanded `DEV ONLY` dashed box visually competed with the learner workspace below every view.
+5. **Tight `1240px` Container Cap:** Constrained wide desktop proportions (`1440px`), leaving uneven outer whitespace.
 
 ---
 
-## 2. Improvements Made
+## 2. Improvements Implemented
 
-- **`SelectionSummary.tsx` & `ConfigurationPanel.tsx`:** Tightened vertical rhythm (`gap-4`), added subtle hairline border (`border-border/70 bg-off-white/80`), and compacted summary rows (`text-[13px]`, `gap-1`) so the entire configuration form + `Generate plan` CTA fits comfortably above the fold on `1440×900`.
-- **`PlanContextBar.tsx`:** Styled as a cohesive editorial metadata strip (`rounded-xl border border-border/70 bg-off-white/70 px-3.5 py-2.5`).
-- **`DayGroup.tsx`:** Upgraded day headers with `font-extrabold tracking-tight` and pill-framed completion fractions (`rounded-full bg-off-white px-2.5 py-0.5 text-xs font-semibold tabular-nums`), plus `shadow-xs` on the grouped list.
-- **`StudySessionCard.tsx`:** Added a `3px` left accent rail (`border-l-green` when completed, `border-l-blue/60` on catch-up slots, `border-l-transparent` on standard sessions) and subtle row hover (`hover:bg-off-white/50`) with `duration-150` transitions.
-- **`ProgressBar.tsx` & `ProgressStat.tsx`:** Raised progress bar height to `h-2.5` and upgraded stat hierarchy (`text-xs font-semibold uppercase tracking-wider text-muted` labels above `text-xl font-extrabold tabular-nums` figures).
+- **Workspace Container & Proportions (`WorkspaceLayout.tsx`, `AppHeader.tsx`, `DevToolsPanel.tsx`):** Widened shared content container from `1240px` to `1400px` (`max-w-[1400px]`), using `356px` left track at `lg` (`1024px`) and `376px` at `xl` (`1280px+`).
+- **Viewport-Safe Sticky Configuration (`src/styles/index.css`, `WorkspaceLayout.tsx`, `ConfigurationPanel.tsx`, `SelectionSummary.tsx`, `SubjectSelector.tsx`, `ReplanningToggle.tsx`, `Field.tsx`):**
+  - Enabled `.workspace-sticky-config` (`position: sticky; top: 4rem; align-self: start`) when both width `>= 1024px` and viewport height `>= 820px`, keeping the full configuration card and `Generate plan` button accessible during schedule scroll without internal clipping or trapping `Generate plan` on shorter `768px` laptop screens.
+  - Switched `SelectionSummary` to a semantic 2-column `<dl><div><dt/><dd/></div></dl>` grid (`0` axe violations) and made `SubjectSelector` a balanced 2×2 grid on `lg:` viewports.
+- **Rich Onboarding Empty State (`PlanEmptyState.tsx`):** Designed an editorial first-visit state with `No study plan yet` eyebrow, `Your study week starts here` headline, focus-jump CTA (`Start with your exam date`), 3-step workflow cards, and a clearly badged non-interactive **Example preview** panel balancing the workspace without faking real plan/progress state.
+- **Container-Aware Session Rows (`StudySessionCard.tsx`):** Wrapped session cards in `@container` so `768px` (`>=576px` container) and `1280px+` views render a balanced 3-column layout with an unwrapped `11rem` (`whitespace-nowrap`) time column (`0` wrapped time ranges across 12 tested sessions), while `1024px` sidebar-adjacent (`>=512px` container) adapts cleanly to a 2-column layout so descriptions stay generous.
+- **Collapsible Dev Harness (`DevToolsPanel.tsx`):** Collapsed by default behind a single quiet `44px`-tall `DEV ONLY · Mock API scenario` header toggle (`Configure` / `Hide tools`), keeping production `dist/` exclusion unchanged and updating E2E helpers (`selectScenario`) to expand before changing scenarios.
 
 ---
 
 ## 3. Before-and-After Screenshots
 
-| View | Before | After |
+| View | Before (Initial UI) | After Redesign |
 |---|---|---|
 | First visit (`1440px`) | `docs/evidence/ui-refinement/before/01-first-visit-1440.png` | `docs/evidence/ui-refinement/after/01-first-visit-1440.png` |
+| First visit (`1024px`) | — | `docs/evidence/ui-refinement/after/02-first-visit-1024.png` |
 | Generated plan (`1440px`) | `docs/evidence/ui-refinement/before/03-generated-plan-1440.png` | `docs/evidence/ui-refinement/after/03-generated-plan-1440.png` |
+| Scrolled sticky check (`1440px`) | — | `docs/evidence/ui-refinement/after/09-sticky-scroll-1440.png` |
+| Laptop plan (`1024px`) | — | `docs/evidence/ui-refinement/after/10-laptop-plan-1024.png` |
 | Error / retry (`1440px`) | `docs/evidence/ui-refinement/before/08-error-retry-1440.png` | `docs/evidence/ui-refinement/after/08-error-retry-1440.png` |
 | Tablet (`768px`) | `docs/evidence/ui-refinement/before/05-tablet-768.png` | `docs/evidence/ui-refinement/after/05-tablet-768.png` |
 | Mobile (`390px`) | `docs/evidence/ui-refinement/before/06-mobile-plan-390.png` | `docs/evidence/ui-refinement/after/06-mobile-plan-390.png` |
@@ -39,5 +45,7 @@ Scope: Post-Prompt 10 visual hierarchy, typography, and editorial workspace refi
 ## 4. Responsive & Accessibility Verification
 
 - **Horizontal overflow:** `0` across `320px`, `375px`, `390px`, `768px`, `1024px`, `1280px`, and `1440px`.
-- **`axe-core` (WCAG 2.2 AA in Chrome):** `0` violations.
-- **Remaining limitations:** Physical VoiceOver verification remains pending for the owner (`docs/evidence/final/VOICEOVER_MANUAL_TEST.md`).
+- **Time-range wrapping:** `0` wrapped time ranges out of `12` measured session rows (`wrappedTimeCount: 0`).
+- **`axe-core` (WCAG 2.2 AA in headless Chrome):** `0` violations across first visit (`1440px`), generated plan (`1440px`, dev tools collapsed & expanded), and mobile (`390px`).
+- **Automated test suites (after final edits):** `typecheck`, `lint` (`0` warnings), `format:check`, `vitest` (`32` files, `289` passed), `vite build`, `test:e2e` (`15` passed), and `test:e2e:prod` (`1` passed).
+- **Remaining manual verification:** Physical macOS VoiceOver check (`docs/evidence/final/VOICEOVER_MANUAL_TEST.md`) and HTTP `429 Retry-After` owner verification (`docs/evidence/final/OWNER_VERIFICATION_LOG.md`).

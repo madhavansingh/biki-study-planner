@@ -74,7 +74,7 @@ Minimum information text is **14px**. 12px is used only for uppercase eyebrows (
 | Concern | Rule |
 |---|---|
 | Spacing scale | Tailwind 4px base: 1, 1.5, 2, 3, 4, 5, 6, 7, 8, 10, 12, 16 |
-| Page gutters | 16px (<640), 24px (≥640), 32px (≥1024); max content width 1240px |
+| Page gutters | 16px (<640), 24px (≥640), 32px (≥1024); max content width 1400px |
 | Card padding | 20px mobile, 24px ≥640, 28px plan card ≥1024 |
 | Gaps | 24px between cards, 24px between form groups, 12px inside groups |
 | Control height | **44px** (`h-11`): inputs, steppers, buttons, subject pills |
@@ -91,13 +91,14 @@ Tailwind defaults: `sm` 640, `md` 768, `lg` 1024, `xl` 1280.
 
 | Target | Layout |
 |---|---|
-| **Desktop 1440** | Intro row (title left, Today/IST chips right). Two columns: configuration card 340–380px · summary + plan (flexible). Session cards in 2 columns per day. |
-| **Tablet 768** | Single column. Config card puts Exam date and Study time side by side (`md:grid-cols-2`), and subject pills fit on one row. Progress stats in 4 columns; sessions in 2 columns. |
-| **Mobile 390** | Single column with 16px gutters. Stacked fields, full-width Generate, subject pills wrap, progress stats 2×2, sessions 1 column, context chips wrap their values instead of truncating. |
+| **Desktop 1440** | Intro row (title left, Today/IST chips right). Two columns: 376px sticky configuration card (`top: 4rem` when viewport height `>= 820px`) · summary + plan (`minmax(0, 1fr)`). Session rows show an unwrapped `11rem` time column alongside description + status/action (`@xl` container query). |
+| **Laptop 1024** | Two columns (`356px` sticky-when-tall configuration sidebar · `minmax(0, 1fr)` summary + plan). `SubjectSelector` uses a 2×2 grid; session rows use a clean 2-column layout (`@lg` container query) with time/duration above title/objective so descriptions never wrap into narrow columns. Sticky is automatically relaxed below `820px` viewport height so `Generate plan` is never clipped off-screen. |
+| **Tablet 768** | Single column. Config card puts Exam date and Study time side by side (`md:grid-cols-2`), and subject pills fit on one row. Progress stats in 4 columns; full-width session cards use the 3-column `@xl` row layout. |
+| **Mobile 390** | Single column with 16px gutters. Stacked fields, full-width Generate, subject pills wrap cleanly, progress stats 2×2, stacked session rows with `44px` action targets, context chips wrap their values instead of truncating. |
 
-Verified 27 Nov 2026: `document.documentElement.scrollWidth` equals the viewport width at 1440, 768 and 390, and no element extends past the right edge.
+Verified 28 Nov 2026: `document.documentElement.scrollWidth` equals the viewport width at `320`, `375`, `390`, `768`, `1024`, `1280`, and `1440px`, and no element extends past the right edge.
 
-The configuration column is **not** sticky: at ~870px tall it is taller than common laptop viewports, so sticking it would hide Generate.
+The configuration column is sticky on desktop viewports (`>= 1024px` wide and `>= 820px` tall via `.workspace-sticky-config`) so it stays anchored during multi-day scrolling without trapping `Generate plan` below short laptop viewports.
 
 ## 5. Component inventory
 

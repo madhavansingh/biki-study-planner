@@ -38,6 +38,18 @@ export async function generatePlan(page: Page) {
   await page.locator('article').first().waitFor({ state: 'visible' });
 }
 
+export async function expandDevTools(page: Page) {
+  const toggle = page.getByRole('button', { name: /dev only/i });
+  if ((await toggle.getAttribute('aria-expanded')) === 'false') {
+    await toggle.click();
+  }
+}
+
+export async function selectScenario(page: Page, scenarioId: string) {
+  await expandDevTools(page);
+  await page.getByLabel('Scenario').selectOption(scenarioId);
+}
+
 export async function expectNoHorizontalOverflow(page: Page) {
   const { scrollWidth, innerWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,

@@ -14,7 +14,7 @@ interface FieldProps {
 /** Label + control + hint + inline error. Errors use text and an icon, not colour alone. */
 export function Field({ id, label, hint, error, labelAside, children }: FieldProps) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between gap-3">
         <label htmlFor={id} className="text-sm font-bold text-ink">
           {label}
